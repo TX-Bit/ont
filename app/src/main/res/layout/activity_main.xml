@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E1F5FE"
+    android:gravity="center">
+
+    <Button
+        android:id="@+id/buttonRecognize"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Recognize"
+        android:textSize="18sp"
+        android:background="@android:color/black"
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="20dp"
+        android:layout_centerHorizontal="true" />
+
+    <FrameLayout
+        android:id="@+id/imageViewDialogFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/buttonRecognize"
+        android:layout_alignParentTop="true"
+        android:layout_marginBottom="20dp"
+        android:layout_marginTop="20dp">
+
+        <!-- ImageView goes here -->
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="TODO" />
+
+        <!-- Buttons go here -->
+        <LinearLayout
+            android:id="@+id/buttonLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_gravity="bottom">
+
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <Button
+        android:id="@+id/buttonSelectFromList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select from list"
+        android:textSize="18sp"
+        android:background="@android:color/black"
+        android:textColor="#FFFFFF"
+        android:layout_below="@id/buttonRecognize"
+        android:layout_centerHorizontal="true" />
+
+</RelativeLayout>
