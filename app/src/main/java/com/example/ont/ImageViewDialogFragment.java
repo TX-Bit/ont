@@ -1,7 +1,9 @@
 package com.example.ont;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,23 +28,33 @@ public class ImageViewDialogFragment extends DialogFragment {
         View view = inflater.inflate(R.layout.fragment_image_view_dialog, container, false);
 
         ImageView imageView = view.findViewById(R.id.imageViewPopup);
+        Button recognizeAgain = view.findViewById(R.id.buttonRecognizeAgain);
+        Button close = view.findViewById(R.id.buttonClose);
+        Button ok = view.findViewById(R.id.buttonOK);
+
         imageView.setImageBitmap(image);
-        Button button1 = new Button(getContext());
-        button1.setText("Close");
-        button1.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dismiss();
+
+        close.setText("Close");
+        close.setOnClickListener(v -> {
+            dismiss();
+        });
+
+        recognizeAgain.setText("Recognize again");
+        recognizeAgain.setOnClickListener(v -> {
+            if (getContext() instanceof MainActivity) {
+                ((MainActivity) getContext()).openCamera();
             }
         });
 
-
-        Button button2 = new Button(getContext());
-        button2.setText("Recognize");
-        button2.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Lisää toiminnallisuus, joka suoritetaan Recognize-painiketta painettaessa
+        ok.setOnClickListener(v -> {
+            if (getContext() != null) {
+                // Luo uusi intent-objekti, joka määrittelee nykyisen kontekstin (getContext()) ja kohdeaktiviteetin (MenuActivity)
+                Intent intent = new Intent(getContext(), MenuActivity.class);
+                // Lisää laitteen nimi intentin extra-tietoihin
+                Log.d("MyApp", "Device name: " + resultTextView.getText().toString());
+                intent.putExtra("deviceName", resultTextView.getText().toString());
+                // Käynnistä uusi aktiviteetti
+                getContext().startActivity(intent);
             }
         });
 

@@ -134,31 +134,28 @@ public class MainActivity extends AppCompatActivity {
                 float switchConfidence = outputVal[0][1];
                 float hammerConfidence = outputVal[0][2];
 
-                String className;
-                if (transmitterConfidence > switchConfidence && transmitterConfidence > hammerConfidence) {
-                    className = "Switch";
-                } else if (switchConfidence > transmitterConfidence && switchConfidence > hammerConfidence) {
-                    className = "Transmitter";
-                } else {
-                    className = "Rasia";
+                // Aseta oletusarvo "Ei tunnistettu"
+                String className = "Ei tunnistettu";
+                float confidence = 0;
+
+                // Tarkista, onko jokin luokka ylittänyt varmuuskynnyksen
+                if (transmitterConfidence > 0.5 || switchConfidence > 0.5 || hammerConfidence > 0.5) {
+                    // Määritä luokka, joka saavutti suurimman varmuuden
+                    if (transmitterConfidence >= switchConfidence && transmitterConfidence >= hammerConfidence) {
+                        className = "Transmitter";
+                        confidence = transmitterConfidence * 100;
+                    } else if (switchConfidence >= transmitterConfidence && switchConfidence >= hammerConfidence) {
+                        className = "Switch";
+                        confidence = switchConfidence * 100;
+                    } else {
+                        className = "Rasia";
+                        confidence = hammerConfidence * 100;
+                    }
                 }
 
-                float confidence;
-                if (className.equals("Transmitter")) {
-                    confidence = switchConfidence;
-                } else if (className.equals("Switch")) {
-                    confidence = transmitterConfidence;
-                } else {
-                    confidence = hammerConfidence;
-                }
-
-                if (confidence < 0.5) {
-                    className = "En tunnistanut";
-                    confidence = 0; // Asetetaan varmuus nollaksi
-                }
-
-                String result = "Tulos: " + className;
-                String confidenceString = String.format("Varmuus: %.2f%%", confidence * 100);
+                // Lähetä tulos ja varmuus fragmentille
+                String result = className;
+                String confidenceString = String.format("Varmuus: %.2f%%", confidence);
                 ImageViewDialogFragment dialogFragment = (ImageViewDialogFragment) getSupportFragmentManager().findFragmentByTag("ImageViewDialogFragment");
                 if (dialogFragment != null) {
                     dialogFragment.setResult(result, confidenceString);
@@ -166,6 +163,10 @@ public class MainActivity extends AppCompatActivity {
             } catch (Exception e) {
                 Log.e("MyApp", "Virhe mallin suorituksessa.", e);
             }
-        }
+
+
+
+
+}
     }
 }
