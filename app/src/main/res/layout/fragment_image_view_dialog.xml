@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
-    android:layout_height="600dp"
+    android:layout_height="400dp"
     tools:context=".ImageViewDialogFragment">
 
     <ImageView
@@ -12,7 +12,6 @@
         android:layout_centerHorizontal="true"
         android:scaleType="fitCenter"
         android:layout_marginBottom="16dp"
-
         android:layout_marginTop="16dp" />
 
     <TextView
@@ -40,18 +39,18 @@
     <LinearLayout
         android:id="@+id/buttonsLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="400dp"
         android:orientation="horizontal"
         android:layout_below="@id/confidence"
         android:layout_alignParentBottom="true"
         android:gravity="center"
-        android:padding="16dp">
+        android:padding="16dp"
+        android:layout_marginBottom="0dp"> <!-- Tässä asetetaan layout_marginBottom 0dp:ksi -->
 
         <Button
             android:id="@+id/buttonClose"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-
             android:text="Close" />
 
         <Button

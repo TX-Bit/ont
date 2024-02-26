@@ -18,6 +18,7 @@
         android:text="Laitteen nimi tähän"
         android:textSize="32sp" />
     <TextView
+        android:id="@+id/title2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -32,8 +33,18 @@
         android:layout_width="300dp"
         android:layout_height="320dp"
         android:adjustViewBounds="true"
-        android:foreground="@drawable/switchi"
+       android:foreground="@drawable/switchi"
         android:scaleType="centerCrop" />
+    <TextView
+        android:id="@+id/title3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="20dp"
+        android:gravity="center_horizontal"
+        android:text="Valitse toiminto"
+        android:textSize="24sp" />
+
 
     <Button
         android:id="@+id/manualButton"

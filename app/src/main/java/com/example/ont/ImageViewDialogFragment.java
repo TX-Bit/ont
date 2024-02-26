@@ -47,15 +47,31 @@ public class ImageViewDialogFragment extends DialogFragment {
         });
 
         ok.setOnClickListener(v -> {
-            if (getContext() != null) {
-                // Luo uusi intent-objekti, joka määrittelee nykyisen kontekstin (getContext()) ja kohdeaktiviteetin (MenuActivity)
-                Intent intent = new Intent(getContext(), MenuActivity.class);
-                // Lisää laitteen nimi intentin extra-tietoihin
-                Log.d("MyApp", "Device name: " + resultTextView.getText().toString());
-                intent.putExtra("deviceName", resultTextView.getText().toString());
-                // Käynnistä uusi aktiviteetti
-                getContext().startActivity(intent);
+            // Luo uusi intent
+            Intent intent = new Intent(getContext(), MenuActivity.class);
+
+            // Haetaan tunnistettu laitetyyppi
+            String detectedDeviceType = resultTextView.getText().toString();
+            if (!detectedDeviceType.isEmpty()) {
+                // Etsitään laitetyypin indeksi taulukosta
+                int deviceIndex = -1;
+                for (int i = 0; i < MainActivity.Devices.devices.length; i++) {
+                    if (MainActivity.Devices.devices[i][0].equalsIgnoreCase(detectedDeviceType)) {
+                        deviceIndex = i;
+                        break;
+                    }
+                }
+                if (deviceIndex != -1) {
+
+                    // Laitetyyppi löytyi, lisätään tiedot intenttiin
+                    intent.putExtra("deviceType", MainActivity.Devices.devices[deviceIndex][0]); // Laitteen tyyppi
+                    intent.putExtra("deviceBrand", MainActivity.Devices.devices[deviceIndex][1]); // Laitteen merkki
+                    intent.putExtra("deviceModel", MainActivity.Devices.devices[deviceIndex][2]); // Laitteen malli
+                }
             }
+
+            // Siirry MenuActivityyn
+            startActivity(intent);
         });
 
 

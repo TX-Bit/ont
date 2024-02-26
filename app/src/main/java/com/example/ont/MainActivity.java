@@ -1,5 +1,7 @@
 package com.example.ont;
 
+import static com.example.ont.MainActivity.Devices.devices;
+
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -9,6 +11,7 @@ import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -24,12 +27,20 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 
+
 public class MainActivity extends AppCompatActivity {
 
     Button picture;
     int imageSize = 224;
     private Interpreter tflite;
 
+    public static class Devices {
+        public static final String[][] devices = {
+                {"Transmitter", "HART", "6337A", "_337a"},
+                {"Switch", "Schmearsal", "Z4V7H 335-11Z-M20","switchi"},
+                {"Rasia", "LIDL", "Malli3","rasia"}
+                };
+    }
     private ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
         if (result.getResultCode() == RESULT_OK) {
             Intent data = result.getData();
@@ -79,9 +90,33 @@ public class MainActivity extends AppCompatActivity {
             Bitmap image = (Bitmap) extras.get("data");
             if (image != null) {
                 showImageAlertDialog(image);
+
+                // Haetaan tunnistettu laitetyyppi
+
+                String detectedDeviceType = getIntent().getStringExtra("deviceType");
+                if (detectedDeviceType != null) {
+                    // Etsitään laitetyypin indeksi taulukosta
+                    int deviceIndex = -1;
+                    for (int i = 0; i < Devices.devices.length; i++) {
+                        if (Devices.devices[i][0].equalsIgnoreCase(detectedDeviceType)) {
+                            deviceIndex = i;
+                            break;
+                        }
+                    }
+                    if (deviceIndex != -1) {
+                        // Laitetyyppi löytyi, asetetaan tekstikenttiin vastaavat tiedot
+                        TextView titleTextView = findViewById(R.id.title);
+                        titleTextView.setText(Devices.devices[deviceIndex][1]); // Laitteen merkki
+                        TextView titleTextView2 = findViewById(R.id.title2);
+                        titleTextView2.setText(Devices.devices[deviceIndex][2]); // Laitteen malli
+                        TextView titleTextView3 = findViewById(R.id.title3);
+                        titleTextView3.setText(detectedDeviceType); // Laitteen tyyppi
+                    }
+                }
             }
         }
     }
+
 
     private void showImageAlertDialog(Bitmap image) {
         ImageViewDialogFragment dialogFragment = new ImageViewDialogFragment();
@@ -142,13 +177,13 @@ public class MainActivity extends AppCompatActivity {
                 if (transmitterConfidence > 0.5 || switchConfidence > 0.5 || hammerConfidence > 0.5) {
                     // Määritä luokka, joka saavutti suurimman varmuuden
                     if (transmitterConfidence >= switchConfidence && transmitterConfidence >= hammerConfidence) {
-                        className = "Transmitter";
+                        className = Devices.devices[0][0]; // Haetaan ensimmäisen laitteen tyyppi
                         confidence = transmitterConfidence * 100;
                     } else if (switchConfidence >= transmitterConfidence && switchConfidence >= hammerConfidence) {
-                        className = "Switch";
+                        className = Devices.devices[1][0]; // Haetaan toisen laitteen tyyppi
                         confidence = switchConfidence * 100;
                     } else {
-                        className = "Rasia";
+                        className = Devices.devices[2][0]; // Haetaan kolmannen laitteen tyyppi
                         confidence = hammerConfidence * 100;
                     }
                 }
@@ -163,10 +198,9 @@ public class MainActivity extends AppCompatActivity {
             } catch (Exception e) {
                 Log.e("MyApp", "Virhe mallin suorituksessa.", e);
             }
-
-
-
-
-}
+        }
     }
+
+
 }
+
