@@ -7,56 +7,33 @@
 
     <Button
         android:id="@+id/buttonRecognize"
-        style="@android:style/Widget.Material.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="20dp"
-        android:text="Recognize"
+        android:text="Tunnista"
         android:textColor="@color/black"
-        android:textSize="18sp" />
-    <Button
-        android:id="@+id/buttonSelectFromList"
-        style="@android:style/Widget.Material.Button"
+        android:textSize="18sp"
+        android:layout_marginBottom="20dp" />
+
+    <TextView
+        android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:text="Tulos"
+        android:textColor="@android:color/white"
+        android:textSize="18sp"
         android:layout_below="@id/buttonRecognize"
+        android:layout_centerHorizontal="true"/>
+
+
+    <TextView
+        android:id="@+id/resultTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tulos näkyy tässä"
+        android:textSize="18sp"
+        android:textColor="#000"
         android:layout_centerHorizontal="true"
-        android:text="Select from list"
-        android:textColor="@color/black"
-        android:textSize="18sp" />
-
-    <FrameLayout
-        android:id="@+id/imageViewDialogFragment"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_above="@id/buttonRecognize"
-        android:layout_alignParentTop="true"
-        android:layout_marginBottom="20dp"
-        android:layout_marginTop="20dp">
-
-        <!-- ImageView goes here -->
-        <ImageView
-            android:id="@+id/imageView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="fitCenter"
-            android:contentDescription="TODO" />
-
-        <!-- Buttons go here -->
-        <LinearLayout
-            android:id="@+id/buttonLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_gravity="bottom">
-
-
-        </LinearLayout>
-
-    </FrameLayout>
-
-
+        android:layout_marginTop="20dp"/>
 
 </RelativeLayout>

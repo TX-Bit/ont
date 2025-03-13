@@ -1,67 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#356088"
-    android:gravity="center">
-
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="20dp"
-        android:gravity="center_horizontal"
-        android:text="Laitteen nimi tähän"
-        android:textSize="32sp" />
-    <TextView
-        android:id="@+id/title2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="20dp"
-        android:gravity="center_horizontal"
-        android:text="malli"
-        android:textSize="24sp" />
-
-
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="300dp"
-        android:layout_height="320dp"
-        android:adjustViewBounds="true"
-       android:foreground="@drawable/switchi"
-        android:scaleType="centerCrop" />
-    <TextView
-        android:id="@+id/title3"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="20dp"
-        android:gravity="center_horizontal"
-        android:text="Valitse toiminto"
-        android:textSize="24sp" />
-
+    android:layout_height="match_parent">
 
     <Button
-        android:id="@+id/manualButton"
-        style="@android:style/Widget.Material.Button"
-        android:layout_width="175dp"
+        android:id="@+id/startButton"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Manual"
-        android:textColor="@color/black"
-        android:textSize="24sp" />
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="50dp"
+        android:text="Aloita" />
 
     <Button
-        android:id="@+id/notesButton"
-        style="@android:style/Widget.Material.Button"
-        android:layout_width="178dp"
+        android:id="@+id/exitButton"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Notes"
-        android:textColor="@color/black"
-        android:textSize="24sp" />
-
-</LinearLayout>
+        android:layout_centerHorizontal="true"
+        android:layout_below="@id/startButton"
+        android:layout_marginTop="20dp"
+        android:text="Lopeta" />
+</RelativeLayout>
