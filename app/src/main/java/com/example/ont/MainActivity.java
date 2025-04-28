@@ -9,10 +9,12 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -46,7 +48,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        resultTextView = findViewById(R.id.resultTextView);
 
         Button buttonRecognize = findViewById(R.id.buttonRecognize);
         buttonRecognize.setOnClickListener(v -> openCamera());
@@ -113,9 +114,57 @@ public class MainActivity extends AppCompatActivity {
         String predictedLabel = labels.get(predictedIndex);
         float confidence = output[0][predictedIndex];
 
-        resultTextView.setText("Tunnistettu: " + predictedLabel + "\nVarmuus: " + confidence * 100 + "%");
+        if (confidence < 0.5) {
+            showRetryDialog();
+            resultTextView.setText("Ei tunnistettu (varmuus alle 50%)");
+        } else {
+            resultTextView.setText("Tunnistettu: " + predictedLabel + "\nVarmuus: " + confidence * 100 + "%");
+            showConfirmationDialog(predictedLabel, confidence);
+        }
     }
 
+    private void showConfirmationDialog(String deviceName, float confidence) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Tunnistus");
+
+        builder.setMessage("Tunnistettu laite: " + deviceName +
+                "\nVarmuus: " + String.format("%.1f", confidence * 100) + "%" +
+                "\nOnko tämä oikea laite?");
+
+        builder.setPositiveButton("Kyllä", (dialog, which) -> {
+            Toast.makeText(this, "Laite hyväksytty", Toast.LENGTH_SHORT).show();
+
+
+            showMenu();
+
+        });
+
+        builder.setNegativeButton("Ei", (dialog, which) -> {
+            Toast.makeText(this, "Yritä uudelleen", Toast.LENGTH_SHORT).show();
+        });
+
+        builder.setNeutralButton("Uudestaan", (dialog, which) -> openCamera());
+
+        builder.show();
+    }
+    private void showRetryDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Ei tunnistettu");
+        builder.setMessage("Laite ei tunnistettu (varmuus alle 50%).\nHaluatko yrittää uudelleen?");
+        builder.setPositiveButton("Uudestaan", (dialog, which) -> openCamera());
+        builder.setNegativeButton("Peruuta", null);
+        builder.show();
+    }
+
+
+    private void showMenu() {
+        Button manualButton;
+
+        setContentView(R.layout.activity_menu);
+        manualButton = (findViewById(R.id.buttonManual));
+
+
+    }
     private ByteBuffer convertBitmapToByteBuffer(Bitmap bitmap) {
         int size = 224;
         ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * size * size * 3);

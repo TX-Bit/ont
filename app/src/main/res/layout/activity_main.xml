@@ -2,43 +2,45 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#356088"
+    android:background="#009FE3"
     android:gravity="center">
 
-    <!-- Tunnistusnappi -->
+    <TextView
+        android:id="@+id/titleText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@id/buttonRecognize"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="130dp"
+        android:text="ATC-app"
+        android:textSize="40sp"
+        android:textColor="#FFFFFF"
+        android:gravity="center"/>
+
+
     <Button
         android:id="@+id/buttonRecognize"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:text="Tunnista"
-        android:textColor="@android:color/white"
-        android:textSize="18sp"
+        android:layout_centerInParent="true"
         android:layout_marginBottom="20dp"
-        android:layout_centerVertical="true"/>
+        android:text="Recognize device"
+        android:textColor="#ffffff"
+        android:background="@drawable/button_background"
+        android:textSize="18sp" />
 
-    <!-- Tulosotsikko -->
-    <TextView
-        android:id="@+id/title"
+    <Button
+        android:id="@+id/buttonSelectFromList"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Tulos"
-        android:textColor="@android:color/white"
-        android:textSize="18sp"
         android:layout_below="@id/buttonRecognize"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="20dp"/>
+        android:layout_centerInParent="true"
+        android:layout_marginBottom="20dp"
+        android:text="Select from list"
+        android:textColor="#ffffff"
+        android:background="@drawable/button_background"
+        android:textSize="18sp" />
 
-    <!-- Tulos -->
-    <TextView
-        android:id="@+id/resultTextView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Tulos näkyy tässä"
-        android:textSize="18sp"
-        android:textColor="#000"
-        android:layout_below="@id/title"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="20dp"/>
 
 </RelativeLayout>
