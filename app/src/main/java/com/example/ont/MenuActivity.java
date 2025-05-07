@@ -18,9 +18,20 @@ public class MenuActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_menu);
 
+
         buttonNotes = findViewById(R.id.buttonNotes);
         buttonManual = findViewById(R.id.buttonManual);
         buttonCheckList = findViewById(R.id.buttonCheckList);
+
+        buttonManual.setOnClickListener(v -> {
+            Intent intent = new Intent(MenuActivity.this, ManualActivity.class);
+            startActivity(intent);
+
+        });
+        buttonNotes.setOnClickListener(v -> {
+            Intent intent = new Intent(MenuActivity.this, NotesActivity.class);
+            startActivity(intent);
+        });
 
 
 

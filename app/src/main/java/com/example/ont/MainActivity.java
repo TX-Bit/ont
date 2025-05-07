@@ -60,6 +60,13 @@ public class MainActivity extends AppCompatActivity {
         } catch (IOException e) {
             Log.e("MainActivity", "Virhe mallin lataamisessa", e);
         }
+
+        Button buttonAddNewDevice = findViewById(R.id.buttonAddNew);
+        buttonAddNewDevice.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, AddNewDeviceActivity.class);
+            startActivity(intent);
+        });
+
     }
 
     private void openCamera() {
@@ -118,7 +125,7 @@ public class MainActivity extends AppCompatActivity {
             showRetryDialog();
             resultTextView.setText("Ei tunnistettu (varmuus alle 50%)");
         } else {
-            resultTextView.setText("Tunnistettu: " + predictedLabel + "\nVarmuus: " + confidence * 100 + "%");
+         //   resultTextView.setText("Tunnistettu: " + predictedLabel + "\nVarmuus: " + confidence * 100 + "%");
             showConfirmationDialog(predictedLabel, confidence);
         }
     }
@@ -158,30 +165,37 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void showMenu() {
-        Button manualButton;
-
-        setContentView(R.layout.activity_menu);
-        manualButton = (findViewById(R.id.buttonManual));
-
-
+    Intent intent = new Intent(this, MenuActivity.class);
+    startActivity(intent);
+    finish(); // Sulje nykyinen aktiviteetti
     }
-    private ByteBuffer convertBitmapToByteBuffer(Bitmap bitmap) {
-        int size = 224;
-        ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * size * size * 3);
-        byteBuffer.order(ByteOrder.nativeOrder());
-        Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
 
-        for (int i = 0; i < size; i++) {
-            for (int j = 0; j < size; j++) {
-                int pixel = scaledBitmap.getPixel(j, i);
-                byteBuffer.putFloat(((pixel >> 16) & 0xFF) / 255.0f); // R
-                byteBuffer.putFloat(((pixel >> 8) & 0xFF) / 255.0f);  // G
-                byteBuffer.putFloat((pixel & 0xFF) / 255.0f);         // B
+    private void addNewDevice() {
+        Intent intent = new Intent(this, AddNewDeviceActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
+
+        private ByteBuffer convertBitmapToByteBuffer (Bitmap bitmap){
+            int size = 224;
+            ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * size * size * 3);
+            byteBuffer.order(ByteOrder.nativeOrder());
+            Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
+
+            for (int i = 0; i < size; i++) {
+                for (int j = 0; j < size; j++) {
+                    int pixel = scaledBitmap.getPixel(j, i);
+                    byteBuffer.putFloat(((pixel >> 16) & 0xFF) / 255.0f); // R
+                    byteBuffer.putFloat(((pixel >> 8) & 0xFF) / 255.0f);  // G
+                    byteBuffer.putFloat((pixel & 0xFF) / 255.0f);         // B
+                }
             }
+
+            return byteBuffer;
         }
 
-        return byteBuffer;
-    }
+
 
     private int getMaxIndex(float[] output) {
         int index = 0;

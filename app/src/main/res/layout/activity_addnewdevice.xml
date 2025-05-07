@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#009FE3"
+    android:gravity="center">
+
+<TextView
+android:id="@+id/titleText"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_centerHorizontal="true"
+android:layout_marginTop="10dp"
+android:layout_marginBottom="130dp"
+android:text="Add new device"
+android:textSize="40sp"
+android:textColor="#FFFFFF"
+android:gravity="center"/>
+
+    <TextView
+        android:id="@+id/description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/titleText"
+        android:text="Please take a video of the device you want to add. It will be converted into a series of images."
+        android:textSize="14dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="20dp"
+        android:layout_marginLeft="30dp"
+        android:layout_marginRight="30dp"
+        android:textColor="#FFFFFF"
+        android:gravity="center"/>
+
+
+       <Button
+        android:id="@+id/buttonAddVideo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_marginBottom="20dp"
+        android:text="Add video"
+        android:textColor="#ffffff"
+        android:background="@drawable/button_background"
+        android:textSize="20sp" />
+    <Button
+        android:id="@+id/buttonBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_below="@id/buttonAddVideo"
+        android:layout_marginBottom="20dp"
+        android:text="Back"
+        android:textColor="#ffffff"
+        android:background="@drawable/button_background"
+        android:textSize="12sp" />
+
+</RelativeLayout>

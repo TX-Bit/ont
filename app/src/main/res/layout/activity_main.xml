@@ -36,11 +36,22 @@
         android:layout_height="wrap_content"
         android:layout_below="@id/buttonRecognize"
         android:layout_centerInParent="true"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="40dp"
         android:text="Select from list"
         android:textColor="#ffffff"
         android:background="@drawable/button_background"
         android:textSize="18sp" />
+    <Button
+        android:id="@+id/buttonAddNew"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/buttonSelectFromList"
+        android:layout_centerInParent="true"
+        android:layout_marginBottom="20dp"
+        android:text="Add new device"
+        android:textColor="#ffffff"
+        android:background="@drawable/button_background"
+        android:textSize="14sp" />
 
 
 </RelativeLayout>
