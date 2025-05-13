@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
+// Tällä luetaan labels.txt tiedosto, joka sisältää luokkien nimet
 public class LabelReader {
 
     public static List<String> loadLabels(InputStream inputStream) {

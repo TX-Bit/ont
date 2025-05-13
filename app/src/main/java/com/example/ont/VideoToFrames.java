@@ -1,5 +1,7 @@
 package com.example.ont;
 
+import static androidx.constraintlayout.helper.widget.MotionEffect.TAG;
+
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
 import android.os.Environment;
@@ -11,9 +13,27 @@ import java.io.IOException;
 
 public class VideoToFrames {
 
-    public static void extractFrames(String videoPath) throws IOException {
-        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-        retriever.setDataSource(videoPath);
+
+        public static void extractFrames(java.lang.String videoPath) throws IOException {
+
+            File videoFile = new File(videoPath);
+            if (!videoFile.exists()) {
+                Log.e(TAG, "Video file does not exist at: " + videoPath);
+
+                return;
+            }
+
+            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+            try {
+                retriever.setDataSource(videoPath);
+
+
+
+            } catch (IllegalArgumentException e) {
+                Log.e(TAG, "Error setting data source for MediaMetadataRetriever", e);
+            } finally {
+                retriever.release();
+            }
 
         // Haetaan videon kesto
         String time = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
@@ -42,6 +62,7 @@ public class VideoToFrames {
             Log.d("VideoToFrames", "Saved: " + outFile.getAbsolutePath());
         } catch (Exception e) {
             e.printStackTrace();
+            Log.e("VideoToFrames", "Error saving frame: " + e.getMessage());
         }
     }
 }

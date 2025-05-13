@@ -31,7 +31,6 @@ public class NotesActivity extends AppCompatActivity {
                 .onPageChange(new OnPageChangeListener() {
                     @Override
                     public void onPageChanged(int page, int pageCount) {
-                        // Tässä voit käsitellä sivun vaihtumisen tapahtumaa
 
                     }
                 })

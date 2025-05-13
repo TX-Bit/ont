@@ -48,24 +48,27 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
-        Button buttonRecognize = findViewById(R.id.buttonRecognize);
-        buttonRecognize.setOnClickListener(v -> openCamera());
-
-        requestCameraPermission();
-
         try {
             tflite = new Interpreter(loadModelFile());
             labels = LabelReader.loadLabels(getAssets().open("labels.txt"));
         } catch (IOException e) {
-            Log.e("MainActivity", "Virhe mallin lataamisessa", e);
+            Log.e("MainActivity", "Error loading model", e);
         }
+
+        // Nappien kuuntelijat
+
+        Button buttonRecognize = findViewById(R.id.buttonRecognize);
+        buttonRecognize.setOnClickListener(v -> openCamera());
 
         Button buttonAddNewDevice = findViewById(R.id.buttonAddNew);
         buttonAddNewDevice.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddNewDeviceActivity.class);
             startActivity(intent);
+
         });
+
+        // Kameran luvat
+        requestCameraPermission();
 
     }
 
@@ -75,7 +78,7 @@ public class MainActivity extends AppCompatActivity {
             Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             cameraLauncher.launch(cameraIntent);
         } else {
-            resultTextView.setText("Kameraoikeutta ei ole myönnetty.");
+            resultTextView.setText("No camera permission granted");
         }
     }
 
@@ -94,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 100) {
             if (grantResults.length == 0 || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
-                resultTextView.setText("Kameraoikeus hylättiin.");
+                resultTextView.setText("No camera permission granted");
             }
         }
     }
@@ -109,7 +112,7 @@ public class MainActivity extends AppCompatActivity {
 
     public void classifyImage(Bitmap bitmap) {
         if (labels == null || labels.isEmpty()) {
-            resultTextView.setText("Luokitusvirhe: labels.txt puuttuu tai on tyhjä");
+            resultTextView.setText("Labels.txt not found");
             return;
         }
 
@@ -123,43 +126,38 @@ public class MainActivity extends AppCompatActivity {
 
         if (confidence < 0.5) {
             showRetryDialog();
-            resultTextView.setText("Ei tunnistettu (varmuus alle 50%)");
+            resultTextView.setText("Not recognized (confidence < 50%)");
         } else {
-         //   resultTextView.setText("Tunnistettu: " + predictedLabel + "\nVarmuus: " + confidence * 100 + "%");
             showConfirmationDialog(predictedLabel, confidence);
         }
     }
 
+    // Avaa ponnahdusikkunan, jossa kysytään käyttäjältä, onko laite oikea
     private void showConfirmationDialog(String deviceName, float confidence) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Tunnistus");
 
-        builder.setMessage("Tunnistettu laite: " + deviceName +
-                "\nVarmuus: " + String.format("%.1f", confidence * 100) + "%" +
-                "\nOnko tämä oikea laite?");
+        builder.setMessage("Recognized device: " + deviceName +
+                "\nConfidence: " + String.format("%.1f", confidence * 100) + "%" +
+                "\nIs this correct?");
 
-        builder.setPositiveButton("Kyllä", (dialog, which) -> {
-            Toast.makeText(this, "Laite hyväksytty", Toast.LENGTH_SHORT).show();
+        builder.setPositiveButton("YES", (dialog, which) -> {
+            Toast.makeText(this, "Device accepted", Toast.LENGTH_SHORT).show();
 
 
             showMenu();
 
         });
 
-        builder.setNegativeButton("Ei", (dialog, which) -> {
-            Toast.makeText(this, "Yritä uudelleen", Toast.LENGTH_SHORT).show();
-        });
-
-        builder.setNeutralButton("Uudestaan", (dialog, which) -> openCamera());
+       builder.setNeutralButton("Try again", (dialog, which) -> openCamera());
 
         builder.show();
     }
     private void showRetryDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Ei tunnistettu");
-        builder.setMessage("Laite ei tunnistettu (varmuus alle 50%).\nHaluatko yrittää uudelleen?");
-        builder.setPositiveButton("Uudestaan", (dialog, which) -> openCamera());
-        builder.setNegativeButton("Peruuta", null);
+        builder.setTitle("Not recognized");
+        builder.setMessage("Device not recognized (confidence < 50%). Try again?");
+        builder.setPositiveButton("Try again", (dialog, which) -> openCamera());
+        builder.setNegativeButton("Cancel", null);
         builder.show();
     }
 
@@ -167,17 +165,10 @@ public class MainActivity extends AppCompatActivity {
     private void showMenu() {
     Intent intent = new Intent(this, MenuActivity.class);
     startActivity(intent);
-    finish(); // Sulje nykyinen aktiviteetti
+    finish();
     }
 
-    private void addNewDevice() {
-        Intent intent = new Intent(this, AddNewDeviceActivity.class);
-        startActivity(intent);
-        finish();
-    }
-
-
-        private ByteBuffer convertBitmapToByteBuffer (Bitmap bitmap){
+         private ByteBuffer convertBitmapToByteBuffer (Bitmap bitmap){
             int size = 224;
             ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * size * size * 3);
             byteBuffer.order(ByteOrder.nativeOrder());

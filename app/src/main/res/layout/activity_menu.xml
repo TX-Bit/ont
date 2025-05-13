@@ -1,60 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#009FE3"
     android:gravity="center">
 
-    <TextView
+        <TextView
         android:id="@+id/titleDevice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@id/titleSubTitle"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="30dp"
-        android:layout_marginBottom="20dp"
-        android:text="TEST"
-        android:textSize="40sp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:gravity="center"
+        android:text="SCHMERSAL"
         android:textColor="#FFFFFF"
-        android:gravity="center"/>
+        android:textSize="40sp" />
+
     <TextView
         android:id="@+id/titleSubTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@id/deviceImage"
+        android:layout_below="@id/titleDevice"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="10dp"
-        android:layout_marginBottom="20dp"
-        android:text=""
+        android:layout_marginBottom="10dp"
+        android:text="Limit switch"
         android:textSize="20sp"
         android:textColor="#FFFFFF"
-        android:gravity="center"/>
+        android:gravity="center" />
 
     <ImageView
         android:id="@+id/deviceImage"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        />
-
+        android:layout_height="280dp"
+    android:layout_centerHorizontal="true"
+    android:layout_below="@id/titleSubTitle"
+    android:layout_marginTop="10dp"
+    android:layout_marginBottom="20dp"
+    android:background="@drawable/switchi" />
 
     <TextView
         android:id="@+id/deviceModel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@id/deviceImage"
+        android:layout_below="@id/deviceImage"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="10dp"
         android:layout_marginBottom="20dp"
-        android:text=""
-        android:textSize="40sp"
+        android:text="Z4V7H 335-11Z-M20"
+        android:textSize="20sp"
         android:textColor="#FFFFFF"
-        android:gravity="center"/>
+        android:gravity="center" />
 
     <Button
         android:id="@+id/buttonManual"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
+        android:layout_below="@id/deviceModel"
+        android:layout_centerHorizontal="true"
         android:layout_marginBottom="20dp"
         android:text="Manual"
         android:textColor="#ffffff"
@@ -66,19 +71,20 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/buttonManual"
-        android:layout_centerInParent="true"
+        android:layout_centerHorizontal="true"
         android:layout_marginBottom="20dp"
         android:text="Notes"
         android:textColor="#ffffff"
         android:background="@drawable/button_background"
         android:textSize="18sp" />
+
     <Button
         android:id="@+id/buttonCheckList"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/buttonNotes"
-        android:layout_centerInParent="true"
-        android:layout_marginBottom="20dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="10dp"
         android:text="Checklist"
         android:textColor="#ffffff"
         android:background="@drawable/button_background"

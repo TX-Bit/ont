@@ -38,7 +38,10 @@
             android:label="Add new device"
             android:theme="@style/Theme.ONT" />
 
-
+        <activity android:name=".VideoCaptureActivity"
+            android:exported="true"
+            android:label="Video Capture"
+            android:theme="@style/Theme.ONT" />
 
         <activity android:name=".ManualActivity"
             android:exported="true"

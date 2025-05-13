@@ -11,13 +11,13 @@ public class MenuActivity extends AppCompatActivity {
    Button buttonNotes;
    Button buttonManual;
    Button buttonCheckList;
+   Button backButton;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_menu);
-
 
         buttonNotes = findViewById(R.id.buttonNotes);
         buttonManual = findViewById(R.id.buttonManual);
@@ -32,6 +32,7 @@ public class MenuActivity extends AppCompatActivity {
             Intent intent = new Intent(MenuActivity.this, NotesActivity.class);
             startActivity(intent);
         });
+
 
 
 
