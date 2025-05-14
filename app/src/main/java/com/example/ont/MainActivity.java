@@ -169,6 +169,8 @@ public class MainActivity extends AppCompatActivity {
         Button buttonInstallation = findViewById(R.id.buttonInstallation);
 
 
+
+
         if ("6337a".equals(deviceName)) {
             buttonInstallation.setVisibility(View.VISIBLE);
             buttonInstallation.setOnClickListener(v -> {
