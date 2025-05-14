@@ -10,13 +10,16 @@ import android.widget.Button;
 import android.widget.ImageView;
 import androidx.appcompat.app.AppCompatActivity;
 
-public class Sivu extends AppCompatActivity {
+public class PictureViewer extends AppCompatActivity {
     private int maxImageIndex;
     private int firstImageIndex;
     private int currentImageIndex;
 
     private ImageView imageView;
     private GestureDetector gestureDetector;
+
+    // Tämä on Satron-painetunnistimen käyttöönoton opastukseen liittyvä luokka. Näytetään kuvia
+
 
     @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility"})
     @Override
@@ -61,7 +64,7 @@ public class Sivu extends AppCompatActivity {
         playVideoButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(Sivu.this, VideoPlayerActivity.class);
+                Intent intent = new Intent(PictureViewer.this, VideoPlayerActivity.class);
                 startActivity(intent);
             }
         });
@@ -91,7 +94,7 @@ public class Sivu extends AppCompatActivity {
         manualButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(Sivu.this, PDFview.class);
+                Intent intent = new Intent(PictureViewer.this, PDFview.class);
                 startActivity(intent);
             }
         });
@@ -122,7 +125,7 @@ public class Sivu extends AppCompatActivity {
                 videoButton.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        Intent videoIntent = new Intent(Sivu.this, VideoPlayerActivity.class);
+                        Intent videoIntent = new Intent(PictureViewer.this, VideoPlayerActivity.class);
                         videoIntent.putExtra("videoFileName", videoFileName);
                         startActivity(videoIntent);
                     }

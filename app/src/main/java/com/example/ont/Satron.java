@@ -27,7 +27,7 @@ public class Satron extends AppCompatActivity {
         button1.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(Satron.this, Sivu.class);
+                Intent intent = new Intent(Satron.this, PictureViewer.class);
                 intent.putExtra("valittuLaiteNimi", "Satron VC");
                 startActivity(intent);
             }
@@ -36,7 +36,7 @@ public class Satron extends AppCompatActivity {
         button2.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(Satron.this, Sivu.class);
+                Intent intent = new Intent(Satron.this, PictureViewer.class);
                 intent.putExtra("valittuLaiteNimi", "Consistency");
                 startActivity(intent);
             }
@@ -45,7 +45,7 @@ public class Satron extends AppCompatActivity {
         button3.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(Satron.this, Sivu.class);
+                Intent intent = new Intent(Satron.this, PictureViewer.class);
                 intent.putExtra("valittuLaiteNimi", "Channel-2");
                 startActivity(intent);
             }

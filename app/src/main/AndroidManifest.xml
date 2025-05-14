@@ -60,18 +60,22 @@
             android:label="@string/title_activity_main"
             android:theme="@style/Theme.ONT">
 
-            <!-- LAUNCHER intent-filter -->
+                        <!-- LAUNCHER intent-filter -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
         </activity>
-
+        <activity android:name=".FirebaseImageViewerActivity" />
         <activity
             android:name=".Satron"
             android:exported="true"
             android:label="Satron"
+            android:theme="@style/Theme.ONT" />
+        <activity android:name=".PictureViewer"
+            android:exported="true"
+            android:label="Sivu"
             android:theme="@style/Theme.ONT" />
 
     </application>

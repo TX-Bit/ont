@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -48,6 +49,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // Ei tehdä mitään – swipe back estetty
+            }
+        });
+
 
         try {
             tflite = new Interpreter(loadModelFile());
@@ -149,10 +159,11 @@ public class MainActivity extends AppCompatActivity {
 
         });
 
-       builder.setNeutralButton("Try again", (dialog, which) -> openCamera());
+        builder.setNeutralButton("Try again", (dialog, which) -> openCamera());
 
         builder.show();
     }
+
     private void showRetryDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Not recognized");
@@ -164,47 +175,29 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void showMenu(String deviceName) {
+        Intent intent = new Intent(MainActivity.this, MenuActivity.class);
+        intent.putExtra(MenuActivity.EXTRA_DEVICE_NAME, deviceName);
+        startActivity(intent);
+    }
 
-        setContentView(R.layout.activity_menu);
-        Button buttonInstallation = findViewById(R.id.buttonInstallation);
 
+    private ByteBuffer convertBitmapToByteBuffer(Bitmap bitmap) {
+        int size = 224;
+        ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * size * size * 3);
+        byteBuffer.order(ByteOrder.nativeOrder());
+        Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
 
-
-
-        if ("6337a".equals(deviceName)) {
-            buttonInstallation.setVisibility(View.VISIBLE);
-            buttonInstallation.setOnClickListener(v -> {
-                Intent intent = new Intent(this, Satron.class);
-                startActivity(intent);
-            });
-        }
-            else {
-
-                buttonInstallation.setVisibility(View.GONE);
-                Intent intent = new Intent(this, MenuActivity.class);
-                startActivity(intent);
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < size; j++) {
+                int pixel = scaledBitmap.getPixel(j, i);
+                byteBuffer.putFloat(((pixel >> 16) & 0xFF) / 255.0f); // R
+                byteBuffer.putFloat(((pixel >> 8) & 0xFF) / 255.0f);  // G
+                byteBuffer.putFloat((pixel & 0xFF) / 255.0f);         // B
             }
-
         }
 
-         private ByteBuffer convertBitmapToByteBuffer (Bitmap bitmap){
-            int size = 224;
-            ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * size * size * 3);
-            byteBuffer.order(ByteOrder.nativeOrder());
-            Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
-
-            for (int i = 0; i < size; i++) {
-                for (int j = 0; j < size; j++) {
-                    int pixel = scaledBitmap.getPixel(j, i);
-                    byteBuffer.putFloat(((pixel >> 16) & 0xFF) / 255.0f); // R
-                    byteBuffer.putFloat(((pixel >> 8) & 0xFF) / 255.0f);  // G
-                    byteBuffer.putFloat((pixel & 0xFF) / 255.0f);         // B
-                }
-            }
-
-            return byteBuffer;
-        }
-
+        return byteBuffer;
+    }
 
 
     private int getMaxIndex(float[] output) {
@@ -225,5 +218,10 @@ public class MainActivity extends AppCompatActivity {
         if (tflite != null) {
             tflite.close();
         }
+
     }
+
+
+
+
 }

@@ -2,6 +2,7 @@ package com.example.ont;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
@@ -33,6 +34,7 @@ import androidx.camera.view.PreviewView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.gms.tasks.Task;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -145,7 +147,6 @@ public class VideoCaptureActivity extends AppCompatActivity {
         recording = pendingRecording.start(ContextCompat.getMainExecutor(this), event -> {
             if (event instanceof VideoRecordEvent.Finalize) {
                 Uri savedUri = ((VideoRecordEvent.Finalize) event).getOutputResults().getOutputUri();
-                Log.d("VideoCaptureActivity", "Video saved to: " + savedUri);
 
                 uploadToFirebase(videoFile);
 
@@ -173,6 +174,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
         progressBar.setVisibility(View.VISIBLE);
         textView.setVisibility(View.VISIBLE);
         textView.setText("Ladataan videota...");
+        loadingLayout.setVisibility(View.VISIBLE);
 
         FirebaseStorage storage = FirebaseStorage.getInstance();
         StorageReference storageRef = storage.getReference();
@@ -190,39 +192,44 @@ public class VideoCaptureActivity extends AppCompatActivity {
 
             new Thread(() -> {
                 try {
-                    File[] frameFiles = VideoToFrames.extractFrames(videoFile.getAbsolutePath()); // Tee tämä palauttamaan File[]
-
-                    int total = frameFiles.length;
-                    int uploaded = 0;
+                    File[] frameFiles = VideoToFrames.extractFrames(videoFile.getAbsolutePath()); // Kehykset videosta
+                    int totalFrames = frameFiles.length;
+                    int[] uploaded = {0};
 
                     for (File frame : frameFiles) {
                         Uri fileUri = Uri.fromFile(frame);
                         StorageReference imageRef = storageRef.child("images/" + frame.getName());
-                        UploadTask imgTask = imageRef.putFile(fileUri);
 
-                        // Synchronous wait
-                        while (!imgTask.isComplete()) {
-                            // optional: small sleep
-                        }
+                        imageRef.putFile(fileUri)
+                                .addOnSuccessListener(task -> {
+                                    uploaded[0]++;
+                                    int percent = 100 + (int) ((double) uploaded[0] / totalFrames * 100);
+                                    int displayPercent = (int) (percent / 2.0);
 
-                        uploaded++;
+                                    runOnUiThread(() -> textView.setText("Ladataan kuvia... " + displayPercent + "%"));
 
-                        int totalProgress = 100 + (int) ((double) uploaded / total * 100); // Esim. 100% video + 100% kuvat
-                        int percent = (int) ((totalProgress / 2.0)); // Yhdistetty 0–100%
-                        runOnUiThread(() -> textView.setText("Ladataan kuvia... " + percent + "%"));
+                                    if (uploaded[0] == totalFrames) {
+                                        runOnUiThread(() -> {
+                                            Toast.makeText(this, "Video ja kuvat ladattu!", Toast.LENGTH_SHORT).show();
+                                            progressBar.setVisibility(View.GONE);
+                                            textView.setVisibility(View.GONE);
+                                            // ✅ Avaa image viewer
+                                            Intent intent = new Intent(VideoCaptureActivity.this, FirebaseImageViewerActivity.class);
+                                            startActivity(intent);
+                                            finish();
+                                        });
+                                    }
+                                })
+                                .addOnFailureListener(e -> {
+                                    Log.e("FirebaseUpload", "Kuvan lataus epäonnistui", e);
+                                    runOnUiThread(() -> Toast.makeText(this, "Yhden kuvan lataus epäonnistui", Toast.LENGTH_SHORT).show());
+                                });
                     }
-
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, "Video ja kuvat ladattu!", Toast.LENGTH_SHORT).show();
-                        progressBar.setVisibility(View.GONE);
-                        textView.setVisibility(View.GONE);
-                        finish(); // sulje kamera ja palaa edelliseen
-                    });
 
                 } catch (Exception e) {
                     Log.e("Upload", "Virhe kehyksissä", e);
                     runOnUiThread(() -> {
-                        Toast.makeText(this, "Kehysten käsittely epäonnistui!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Kuvien luonti epäonnistui!", Toast.LENGTH_SHORT).show();
                         progressBar.setVisibility(View.GONE);
                         textView.setVisibility(View.GONE);
                         finish();
@@ -236,58 +243,6 @@ public class VideoCaptureActivity extends AppCompatActivity {
             Toast.makeText(this, "Videon lataus epäonnistui!", Toast.LENGTH_SHORT).show();
             Log.e("FirebaseUpload", "❌ Upload failed", e);
             finish();
-        });
-    }
-
-
-    private void extractFramesAndUpload(String videoPath) throws IOException {
-        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-        retriever.setDataSource(videoPath);
-
-        String durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
-        long durationMs = Long.parseLong(durationStr);
-        long frameIntervalMs = 1000; // 1 kuva / sekunti
-
-        int totalFrames = (int) (durationMs / frameIntervalMs);
-        int uploadedFrames = 0;
-
-        FirebaseStorage storage = FirebaseStorage.getInstance();
-        StorageReference imagesRef = storage.getReference().child("images");
-
-        for (long t = 0; t < durationMs; t += frameIntervalMs) {
-            Bitmap frame = retriever.getFrameAtTime(t * 1000, MediaMetadataRetriever.OPTION_CLOSEST);
-            if (frame != null) {
-                String fileName = "frame_" + t + ".jpg";
-
-                try {
-                    File tempFile = File.createTempFile("frame_", ".jpg", getCacheDir());
-                    FileOutputStream out = new FileOutputStream(tempFile);
-                    frame.compress(Bitmap.CompressFormat.JPEG, 90, out);
-                    out.close();
-
-                    Uri frameUri = Uri.fromFile(tempFile);
-                    StorageReference frameRef = imagesRef.child(fileName);
-
-                    UploadTask frameUpload = frameRef.putFile(frameUri);
-                    while (!frameUpload.isComplete()) {
-                        Thread.sleep(50);
-                    }
-
-                    uploadedFrames++;
-                    int progressPercent = (int) (100.0 * uploadedFrames / totalFrames);
-                    int finalProgress = progressPercent;
-                    runOnUiThread(() -> textView.setText("Luodaan kuvia: " + finalProgress + "%"));
-
-                } catch (IOException | InterruptedException e) {
-                    Log.e("FrameUpload", "Virhe: " + e.getMessage());
-                }
-            }
-        }
-
-        retriever.release();
-        runOnUiThread(() -> {
-            textView.setText("Kuvat ladattu!");
-            progressBar.setVisibility(View.GONE);
         });
     }
 

@@ -90,8 +90,9 @@ public class AddNewDeviceActivity extends AppCompatActivity {
         });
 
         buttonBack.setOnClickListener(v -> {
-            Intent intent = new Intent(AddNewDeviceActivity.this, MenuActivity.class);
-            startActivity(intent);
+            //Intent intent = new Intent(AddNewDeviceActivity.this, MainActivity.class);
+            // startActivity(intent);
+            startActivity(new Intent(this, FirebaseImageViewerActivity.class));
             finish(); // Lopeta nykyinen aktiviteetti
         });
     }
