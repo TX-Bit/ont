@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.ont">
 
-    <meta-data
-        android:name="com.google.firebase.ml.vision.DEPENDENCIES"
-        android:value="ocr" />
-
-
+    <!-- Permissions -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-feature android:name="android.hardware.camera.autofocus"/>
-    <uses-feature android:name="android.hardware.camera" android:required="true" />
-
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
-
+    <!-- Hardware features -->
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
 
     <application
         android:allowBackup="true"
@@ -26,26 +22,30 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ONT"
-
         tools:targetApi="29">
 
-        <activity android:name="NotesActivity"
+        <!-- Firebase ML Kit OCR -->
+        <meta-data
+            android:name="com.google.firebase.ml.vision.DEPENDENCIES"
+            android:value="ocr" />
+
+        <!-- Activities -->
+        <activity
+            android:name=".PDFview"
             android:exported="true"
             android:label="Notes"
             android:theme="@style/Theme.ONT" />
-        <activity android:name=".AddNewDeviceActivity"
+
+        <activity
+            android:name=".AddNewDeviceActivity"
             android:exported="true"
             android:label="Add new device"
             android:theme="@style/Theme.ONT" />
 
-        <activity android:name=".VideoCaptureActivity"
+        <activity
+            android:name=".VideoCaptureActivity"
             android:exported="true"
             android:label="Video Capture"
-            android:theme="@style/Theme.ONT" />
-
-        <activity android:name=".ManualActivity"
-            android:exported="true"
-            android:label="Manual"
             android:theme="@style/Theme.ONT" />
 
         <activity
@@ -53,19 +53,27 @@
             android:exported="true"
             android:label="@string/title_activity_menu"
             android:theme="@style/Theme.ONT" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/title_activity_main"
             android:theme="@style/Theme.ONT">
 
-
+            <!-- LAUNCHER intent-filter -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
+
+        <activity
+            android:name=".Satron"
+            android:exported="true"
+            android:label="Satron"
+            android:theme="@style/Theme.ONT" />
+
     </application>
 
 </manifest>

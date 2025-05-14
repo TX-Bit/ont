@@ -24,12 +24,15 @@ public class MenuActivity extends AppCompatActivity {
         buttonCheckList = findViewById(R.id.buttonCheckList);
 
         buttonManual.setOnClickListener(v -> {
-            Intent intent = new Intent(MenuActivity.this, ManualActivity.class);
+
+            Intent intent = new Intent(MenuActivity.this, PDFview.class);
+            intent.putExtra(PDFview.EXTRA_PDF_NAME, "6337a_manual.pdf");
             startActivity(intent);
 
         });
         buttonNotes.setOnClickListener(v -> {
-            Intent intent = new Intent(MenuActivity.this, NotesActivity.class);
+            Intent intent = new Intent(MenuActivity.this, PDFview.class);
+            intent.putExtra(PDFview.EXTRA_PDF_NAME, "6337a_notes.pdf");
             startActivity(intent);
         });
 

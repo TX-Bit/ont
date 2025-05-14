@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -144,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Device accepted", Toast.LENGTH_SHORT).show();
 
 
-            showMenu();
+            showMenu(deviceName);
 
         });
 
@@ -162,11 +163,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    private void showMenu() {
-    Intent intent = new Intent(this, MenuActivity.class);
-    startActivity(intent);
-    finish();
-    }
+    private void showMenu(String deviceName) {
+
+        setContentView(R.layout.activity_menu);
+        Button buttonInstallation = findViewById(R.id.buttonInstallation);
+
+
+        if ("6337a".equals(deviceName)) {
+            buttonInstallation.setVisibility(View.VISIBLE);
+            buttonInstallation.setOnClickListener(v -> {
+                Intent intent = new Intent(this, Satron.class);
+                startActivity(intent);
+            });
+        }
+            else {
+
+                buttonInstallation.setVisibility(View.GONE);
+                Intent intent = new Intent(this, MenuActivity.class);
+                startActivity(intent);
+            }
+
+        }
 
          private ByteBuffer convertBitmapToByteBuffer (Bitmap bitmap){
             int size = 224;

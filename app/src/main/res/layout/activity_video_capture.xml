@@ -18,5 +18,9 @@
         android:background="@drawable/button_start_video"
         android:textSize="70sp" />
 
-
+    <!-- Overlay layout (initially hidden) -->
+    <include
+        android:id="@+id/loadingOverlay"
+        layout="@layout/loading_layout"
+        android:visibility="gone" />
 </RelativeLayout>

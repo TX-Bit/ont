@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "411420027503",
+    "project_id": "oppari-1e7a8",
+    "storage_bucket": "oppari-1e7a8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411420027503:android:8fb575b5ed686a2c29fb9a",
+        "android_client_info": {
+          "package_name": "com.example.ont"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcg0WquRuHgJ1eeWcODKIBbv7qV2qlZjM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

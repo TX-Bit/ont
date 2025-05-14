@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="20dp"
+        android:gravity="center_horizontal"
+        android:text="Laitteen nimi tähän"
+        android:textSize="24sp" />
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="300dp"
+        android:layout_height="320dp"
+        android:scaleType="centerCrop"
+        android:adjustViewBounds="true"
+        />
+
+
+    <Button
+        android:id="@+id/manualButton"
+        android:layout_width="175dp"
+        android:layout_height="wrap_content"
+        android:text="Manual" />
+
+    <Button
+        android:id="@+id/checklistButton"
+        android:layout_width="178dp"
+        android:layout_height="wrap_content"
+        android:text="Checklist" />
+
+    <Button
+        android:id="@+id/workFlowButton"
+        android:layout_width="178dp"
+        android:layout_height="wrap_content"
+        android:text="WorkFlow"
+        android:visibility="invisible"
+        />
+
+</LinearLayout>
