@@ -63,7 +63,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
     private TextView textView;
 
     private Handler handler = new Handler();
-    private static final int MAX_DURATION = 20000; // 20 sekuntia
+    private static final int MAX_DURATION = 20000; // Videon pituus max. 20 sekuntia
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -152,12 +152,12 @@ public class VideoCaptureActivity extends AppCompatActivity {
 
                 recording = null;
                 buttonStartRecording.setBackgroundResource(R.drawable.button_start_video);
-                Toast.makeText(this, "Video tallennettu", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Video saved", Toast.LENGTH_SHORT).show();
             }
         });
 
         buttonStartRecording.setBackgroundResource(R.drawable.button_stop_video);
-        Toast.makeText(this, "Tallennus käynnissä", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Recording", Toast.LENGTH_SHORT).show();
         handler.postDelayed(this::stopRecording, MAX_DURATION);
     }
 
@@ -171,9 +171,13 @@ public class VideoCaptureActivity extends AppCompatActivity {
     }
 
     private void uploadToFirebase(File videoFile) {
+
+        // Näytä latausnäkymä
+
+        buttonStartRecording.setVisibility(View.GONE);
         progressBar.setVisibility(View.VISIBLE);
         textView.setVisibility(View.VISIBLE);
-        textView.setText("Ladataan videota...");
+        textView.setText("Loading video...");
         loadingLayout.setVisibility(View.VISIBLE);
 
         FirebaseStorage storage = FirebaseStorage.getInstance();
@@ -181,18 +185,21 @@ public class VideoCaptureActivity extends AppCompatActivity {
         StorageReference videoRef = storageRef.child("videos/" + videoFile.getName());
 
         UploadTask uploadTask = videoRef.putFile(Uri.fromFile(videoFile));
+        // Lähetetään video Firebaseen ja näytetään latausprosentti
 
         uploadTask.addOnProgressListener(taskSnapshot -> {
             double progress = (100.0 * taskSnapshot.getBytesTransferred()) / taskSnapshot.getTotalByteCount();
-            textView.setText("Ladataan videota... " + (int) progress + "%");
+            textView.setText("Uploading video to the cloud.. " + (int) progress + "%");
         });
 
+        // Kun video on ladattu, luodaan kuvat ja ladataan ne Firebaseen
+
         uploadTask.addOnSuccessListener(taskSnapshot -> {
-            textView.setText("Luodaan kuvia...");
+            textView.setText("Creating images...");
 
             new Thread(() -> {
                 try {
-                    File[] frameFiles = VideoToFrames.extractFrames(videoFile.getAbsolutePath()); // Kehykset videosta
+                    File[] frameFiles = VideoToFrames.extractFrames(this, videoFile.getAbsolutePath());
                     int totalFrames = frameFiles.length;
                     int[] uploaded = {0};
 
@@ -206,14 +213,16 @@ public class VideoCaptureActivity extends AppCompatActivity {
                                     int percent = 100 + (int) ((double) uploaded[0] / totalFrames * 100);
                                     int displayPercent = (int) (percent / 2.0);
 
-                                    runOnUiThread(() -> textView.setText("Ladataan kuvia... " + displayPercent + "%"));
+                                    runOnUiThread(() -> textView.setText("Uploading images to the cloud.. " + displayPercent + "%"));
 
                                     if (uploaded[0] == totalFrames) {
                                         runOnUiThread(() -> {
-                                            Toast.makeText(this, "Video ja kuvat ladattu!", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(this, "Video and images loaded", Toast.LENGTH_SHORT).show();
                                             progressBar.setVisibility(View.GONE);
                                             textView.setVisibility(View.GONE);
-                                            // ✅ Avaa image viewer
+                                            loadingLayout.setVisibility(View.GONE);
+                                            // Avaa image viewer
+
                                             Intent intent = new Intent(VideoCaptureActivity.this, FirebaseImageViewerActivity.class);
                                             startActivity(intent);
                                             finish();
@@ -221,15 +230,17 @@ public class VideoCaptureActivity extends AppCompatActivity {
                                     }
                                 })
                                 .addOnFailureListener(e -> {
-                                    Log.e("FirebaseUpload", "Kuvan lataus epäonnistui", e);
-                                    runOnUiThread(() -> Toast.makeText(this, "Yhden kuvan lataus epäonnistui", Toast.LENGTH_SHORT).show());
+                                    Log.e("FirebaseUpload", "Image uploading failed", e);
+                                    runOnUiThread(() -> Toast.makeText(this, "Image uploading failed", Toast.LENGTH_SHORT).show());
                                 });
                     }
 
                 } catch (Exception e) {
-                    Log.e("Upload", "Virhe kehyksissä", e);
+                    //Kun tapahtuu virhe kuvien luomisessa
+
+                    Log.e("Upload", "Error in images", e);
                     runOnUiThread(() -> {
-                        Toast.makeText(this, "Kuvien luonti epäonnistui!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Error creating images", Toast.LENGTH_SHORT).show();
                         progressBar.setVisibility(View.GONE);
                         textView.setVisibility(View.GONE);
                         finish();
@@ -240,7 +251,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
         }).addOnFailureListener(e -> {
             progressBar.setVisibility(View.GONE);
             textView.setVisibility(View.GONE);
-            Toast.makeText(this, "Videon lataus epäonnistui!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Loading video failed!", Toast.LENGTH_SHORT).show();
             Log.e("FirebaseUpload", "❌ Upload failed", e);
             finish();
         });
@@ -254,7 +265,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
         if (hasPermissions()) {
             startCamera();
         } else {
-            Toast.makeText(this, "Kamera- ja äänioikeudet tarvitaan", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Camera- and microphone permissions required", Toast.LENGTH_LONG).show();
         }
     }
 }

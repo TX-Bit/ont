@@ -84,15 +84,16 @@ public class AddNewDeviceActivity extends AppCompatActivity {
             requestPermissions();
         }
 
+        // Siirrytään videotallennusnäkymään
+
         buttonAddVideo.setOnClickListener(v -> {
             Intent intent = new Intent(AddNewDeviceActivity.this, VideoCaptureActivity.class);
             startActivity(intent);
         });
 
         buttonBack.setOnClickListener(v -> {
-            //Intent intent = new Intent(AddNewDeviceActivity.this, MainActivity.class);
-            // startActivity(intent);
-            startActivity(new Intent(this, FirebaseImageViewerActivity.class));
+            Intent intent = new Intent(AddNewDeviceActivity.this, MainActivity.class);
+            startActivity(intent);
             finish(); // Lopeta nykyinen aktiviteetti
         });
     }

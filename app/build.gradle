@@ -92,7 +92,7 @@ dependencies {
     // CameraX Extensions library
     implementation("androidx.camera:camera-extensions:${camerax_version}")
     implementation("androidx.camera:camera-video:1.4.2")
-
+    implementation 'com.google.firebase:firebase-firestore:24.10.0'
         // Testing dependencies
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'

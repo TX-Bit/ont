@@ -29,12 +29,16 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 import java.util.List;
-
+import com.google.firebase.firestore.FirebaseFirestore;
+import java.util.HashMap;
+import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private Interpreter tflite;
     private List<String> labels;
     private TextView resultTextView;
+    FirebaseFirestore db = FirebaseFirestore.getInstance();
+
 
     private final ActivityResultLauncher<Intent> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -49,6 +53,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        Map<String, Object> device = new HashMap<>();
+        device.put("make", "make");
+        device.put("model", "model");
 
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

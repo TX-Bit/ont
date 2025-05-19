@@ -60,14 +60,27 @@
             android:label="@string/title_activity_main"
             android:theme="@style/Theme.ONT">
 
-                        <!-- LAUNCHER intent-filter -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
         </activity>
-        <activity android:name=".FirebaseImageViewerActivity" />
+        <activity
+            android:name=".AskInfo"
+            android:exported="true"
+            android:label="Device Info"
+            android:theme="@style/Theme.ONT" />
+
+        <activity android:name=".FirebaseImageViewerActivity"
+            android:exported="true"
+            android:label="Firebase Image Viewer"
+            android:theme="@style/Theme.ONT">
+
+
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+
+    </activity>
+
+        <activity android:name=".FullscreenImageActivity"/>
         <activity
             android:name=".Satron"
             android:exported="true"
