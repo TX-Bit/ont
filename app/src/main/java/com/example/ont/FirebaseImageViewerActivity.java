@@ -1,28 +1,21 @@
 package com.example.ont;
 
-import static android.app.ProgressDialog.show;
 
-import static androidx.compose.ui.semantics.SemanticsPropertiesKt.dismiss;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.ListResult;
 import com.google.firebase.storage.StorageReference;
 
 import java.util.ArrayList;
@@ -32,12 +25,10 @@ import java.util.List;
 
 public class FirebaseImageViewerActivity extends AppCompatActivity implements FirebaseImageAdapter.OnImageClickListener {
 
-    private RecyclerView recyclerView;
     private ProgressBar progressBar;
     private FirebaseImageAdapter adapter;
     private final List<String> imageUrls = new ArrayList<>();
     Button nextButton, cancelButton;
-    private int selectedPosition = RecyclerView.NO_POSITION;
     private long lastClickTime = 0;
     private static final long DOUBLE_CLICK_TIME_DELTA = 300;
 
@@ -46,7 +37,7 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_firebase_imageviewer);
 
-        recyclerView = findViewById(R.id.recyclerView);
+        RecyclerView recyclerView = findViewById(R.id.recyclerView);
         progressBar = findViewById(R.id.progressBar);
         nextButton = findViewById(R.id.nextButton);
         cancelButton = findViewById(R.id.cancelButton);
@@ -95,8 +86,7 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
         }
 
             // Aseta uusi valinta
-            selectedPosition = position;
-            adapter.setSelectedPosition(position);
+        adapter.setSelectedPosition(position);
             nextButton = findViewById(R.id.nextButton);
             nextButton.setVisibility(View.VISIBLE);
 

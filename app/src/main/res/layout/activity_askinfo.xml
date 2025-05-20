@@ -170,7 +170,6 @@
             android:text="Next"
             android:textColor="#FFFFFF"
             android:background="@drawable/button_background"
-            android:visibility="invisible"
             android:layout_marginStart="8dp"/>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -6,12 +6,12 @@
     <!-- Permissions -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
 
     <!-- Hardware features -->
     <uses-feature android:name="android.hardware.camera" android:required="true" />
-    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <uses-feature android:name="android.hardware.camera.autofocus"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -21,8 +21,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ONT"
-        tools:targetApi="29">
+        android:theme="@style/Theme.ONT">
 
         <!-- Firebase ML Kit OCR -->
         <meta-data
@@ -58,35 +57,48 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/title_activity_main"
-            android:theme="@style/Theme.ONT">
+            android:theme="@style/Theme.ONT" />
 
-        </activity>
         <activity
             android:name=".AskInfo"
             android:exported="true"
             android:label="Device Info"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/Theme.ONT">
 
-        <activity android:name=".FirebaseImageViewerActivity"
+        </activity>
+
+        <activity
+            android:name=".FirebaseImageViewerActivity"
             android:exported="true"
             android:label="Firebase Image Viewer"
             android:theme="@style/Theme.ONT">
-
-
         <intent-filter>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
 
-    </activity>
+        </activity>
 
-        <activity android:name=".FullscreenImageActivity"/>
+        <activity
+            android:name=".PreviewActivity"
+            android:exported="true"
+            android:label="Preview"
+            android:theme="@style/Theme.ONT"/>
+
+        <activity
+            android:name=".FullscreenImageActivity"
+            android:exported="true"
+            android:label="Fullscreen Image"
+            android:theme="@style/Theme.ONT" />
+
         <activity
             android:name=".Satron"
             android:exported="true"
             android:label="Satron"
             android:theme="@style/Theme.ONT" />
-        <activity android:name=".PictureViewer"
+
+        <activity
+            android:name=".PictureViewer"
             android:exported="true"
             android:label="Sivu"
             android:theme="@style/Theme.ONT" />

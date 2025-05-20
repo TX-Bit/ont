@@ -1,8 +1,8 @@
 package com.example.ont;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -10,13 +10,12 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.room.Room;
+
 import com.bumptech.glide.Glide;
 
 public class AskInfo extends AppCompatActivity {
     private EditText editName, editMake, editModel;
-    private ImageView deviceImageView;
-    private Button cancelButton, backButton, nextButton;
-    private Button buttonAddManual, buttonAddOtherFile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,64 +25,103 @@ public class AskInfo extends AppCompatActivity {
         editName = findViewById(R.id.editName);
         editMake = findViewById(R.id.editMake);
         editModel = findViewById(R.id.editModel);
-        deviceImageView = findViewById(R.id.deviceImageView);
-        cancelButton = findViewById(R.id.cancelButton);
+        ImageView deviceImageView = findViewById(R.id.deviceImageView);
+
+
+        @SuppressLint("UnsafeIntentLaunch") Intent intent = getIntent();
+        String imagePath = intent.getStringExtra("imageUrl");
+
+
+        if (imagePath != null) {
+            Glide.with(this)
+                    .load(imagePath)
+                    .into(deviceImageView);
+        } else {
+            Toast.makeText(this, "No image provided", Toast.LENGTH_SHORT).show();
+        }
+
+
+        Button cancelButton = findViewById(R.id.cancelButton);
         cancelButton.setOnClickListener(v -> showConfirmationDialog());
-        backButton = findViewById(R.id.backButton);
-        backButton .setOnClickListener(v -> {
-            Intent intent = new Intent(AskInfo.this, FirebaseImageViewerActivity.class);
+        Button backButton = findViewById(R.id.backButton);
+        backButton.setOnClickListener(v -> {
+          //  Intent intent = new Intent(AskInfo.this, FirebaseImageViewerActivity.class);
             startActivity(intent);
         });
 
-        nextButton = findViewById(R.id.nextButton);
-        buttonAddManual = findViewById(R.id.buttonAddManual);
-        buttonAddOtherFile = findViewById(R.id.buttonAddOtherFile);
+        Button nextButton = findViewById(R.id.nextButton);
+        nextButton.setOnClickListener(v -> {
+            String name = editName.getText().toString().trim();
+            String make = editMake.getText().toString().trim();
+            String model = editModel.getText().toString().trim();
 
-        // Hae imageUrl intentistä ja näytä Glide:lla
-        String imageUrl = getIntent().getStringExtra("imageUrl");
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            Glide.with(this)
-                    .load(imageUrl)
-                    .centerInside()
-                    .into(deviceImageView);
-        }
+            if (name.isEmpty() || make.isEmpty() || model.isEmpty()) {
+                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            AppDatabase db = Room.databaseBuilder(getApplicationContext(),
+                    AppDatabase.class, "device-database").build();
+
+            new Thread(() -> {
+                Device device = new Device();
+                device.type = name;
+                device.make = make;
+                device.model = model;
+                device.picture = imagePath;
+                device.manual = "http://example.com/manual.pdf";
+                device.notes = "Laitteen muistiinpanot";
+
+                long deviceId = db.deviceDao().insert(device); // Ensure insert() returns long
+
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Device saved successfully", Toast.LENGTH_SHORT).show();
+
+                    // Navigate to PreviewActivity
+                    Intent previewIntent = new Intent(AskInfo.this, PreviewActivity.class);
+                    previewIntent.putExtra("deviceId", deviceId); // Pass the device ID
+                    startActivity(previewIntent);
+                });
+            }).start();
+        });
+
+        Button buttonAddManual = findViewById(R.id.buttonAddManual);
+        Button buttonAddOtherFile = findViewById(R.id.buttonAddOtherFile);
 
         buttonAddManual.setOnClickListener(v -> {
             EditText input = new EditText(this);
             input.setHint("Paste manual PDF link here");
-            new android.app.AlertDialog.Builder(this)
-                .setTitle("Add manual (PDF)")
-                .setView(input)
-                .setPositiveButton("OK", (dialog, which) -> {
-                    String link = input.getText().toString().trim();
-                    if (!link.isEmpty()) {
-                        Toast.makeText(this, "Manual link saved", Toast.LENGTH_SHORT).show();
-                        // Tallenna linkki muuttujaan/käytä sitä tarpeen mukaan
-                    } else {
-                        Toast.makeText(this, "No link given", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+            new AlertDialog.Builder(this)
+                    .setTitle("Add manual (PDF)")
+                    .setView(input)
+                    .setPositiveButton("OK", (dialog, which) -> {
+                        String link = input.getText().toString().trim();
+                        if (!link.isEmpty()) {
+                            Toast.makeText(this, "Manual link saved", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, "No link given", Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
         });
 
         buttonAddOtherFile.setOnClickListener(v -> {
             EditText input = new EditText(this);
             input.setHint("Paste other file PDF link here");
-            new android.app.AlertDialog.Builder(this)
-                .setTitle("Add other file (PDF)")
-                .setView(input)
-                .setPositiveButton("OK", (dialog, which) -> {
-                    String link = input.getText().toString().trim();
-                    if (!link.isEmpty()) {
-                        Toast.makeText(this, "Other file link saved", Toast.LENGTH_SHORT).show();
-                        // Tallenna linkki muuttujaan/käytä sitä tarpeen mukaan
-                    } else {
-                        Toast.makeText(this, "No link given", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+            new AlertDialog.Builder(this)
+                    .setTitle("Add other file (PDF)")
+                    .setView(input)
+                    .setPositiveButton("OK", (dialog, which) -> {
+                        String link = input.getText().toString().trim();
+                        if (!link.isEmpty()) {
+                            Toast.makeText(this, "Other file link saved", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, "No link given", Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
         });
     }
 
@@ -95,10 +133,7 @@ public class AskInfo extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
-        builder.setNegativeButton("NO", (dialog, which) -> {
-            dialog.dismiss();
-        });
+        builder.setNegativeButton("NO", (dialog, which) -> dialog.dismiss());
         builder.show();
     }
 }
-
