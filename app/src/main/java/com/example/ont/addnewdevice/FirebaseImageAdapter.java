@@ -1,6 +1,4 @@
-package com.example.ont;
-
-import static com.google.common.collect.Collections2.transform;
+package com.example.ont.addnewdevice;
 
 import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
@@ -14,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
+import com.example.ont.R;
 
 import java.util.List;
 

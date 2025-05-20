@@ -1,4 +1,4 @@
-package com.example.ont;
+package com.example.ont.database;
 
 import androidx.room.Database;
 import androidx.room.RoomDatabase;

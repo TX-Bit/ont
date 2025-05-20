@@ -36,7 +36,7 @@
             android:theme="@style/Theme.ONT" />
 
         <activity
-            android:name=".AddNewDeviceActivity"
+            android:name=".addnewdevice.AddNewDeviceActivity"
             android:exported="true"
             android:label="Add new device"
             android:theme="@style/Theme.ONT" />
@@ -57,10 +57,15 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/title_activity_main"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/Theme.ONT">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        </activity>
 
         <activity
-            android:name=".AskInfo"
+            android:name=".addnewdevice.AskInfo"
             android:exported="true"
             android:label="Device Info"
             android:theme="@style/Theme.ONT">
@@ -68,16 +73,10 @@
         </activity>
 
         <activity
-            android:name=".FirebaseImageViewerActivity"
+            android:name=".addnewdevice.FirebaseImageViewerActivity"
             android:exported="true"
             android:label="Firebase Image Viewer"
-            android:theme="@style/Theme.ONT">
-        <intent-filter>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent-filter>
-
-        </activity>
+            android:theme="@style/Theme.ONT"/>
 
         <activity
             android:name=".PreviewActivity"
@@ -86,7 +85,7 @@
             android:theme="@style/Theme.ONT"/>
 
         <activity
-            android:name=".FullscreenImageActivity"
+            android:name=".addnewdevice.FullscreenImageActivity"
             android:exported="true"
             android:label="Fullscreen Image"
             android:theme="@style/Theme.ONT" />

@@ -2,11 +2,12 @@ package com.example.ont;
 
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.VideoView;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+// Videon toistamiseen tarkoitettu aktiviteetti Satronin käyttöönotto-ohjeessa
 
 public class VideoPlayerActivity extends AppCompatActivity {
 
@@ -28,11 +29,8 @@ public class VideoPlayerActivity extends AppCompatActivity {
         }
 
         Button closeButton = findViewById(R.id.closeButton);
-        closeButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish(); // Sulkee aktiviteetin
-            }
+        closeButton.setOnClickListener(v -> {
+            finish(); // Sulkee aktiviteetin
         });
     }
 }

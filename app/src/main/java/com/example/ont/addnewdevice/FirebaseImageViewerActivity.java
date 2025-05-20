@@ -1,4 +1,4 @@
-package com.example.ont;
+package com.example.ont.addnewdevice;
 
 
 
@@ -15,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.ont.MainActivity;
+import com.example.ont.R;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 

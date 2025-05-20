@@ -1,4 +1,4 @@
-package com.example.ont;
+package com.example.ont.addnewdevice;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
@@ -13,6 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.room.Room;
 
 import com.bumptech.glide.Glide;
+import com.example.ont.MainActivity;
+import com.example.ont.PreviewActivity;
+import com.example.ont.R;
+import com.example.ont.database.AppDatabase;
+import com.example.ont.database.Device;
 
 public class AskInfo extends AppCompatActivity {
     private EditText editName, editMake, editModel;
@@ -65,9 +70,8 @@ public class AskInfo extends AppCompatActivity {
 
             new Thread(() -> {
                 Device device = new Device();
-                device.type = name;
-                device.make = make;
-                device.model = model;
+                device.setMake(make);
+                device.setModel(model);
                 device.picture = imagePath;
                 device.manual = "http://example.com/manual.pdf";
                 device.notes = "Laitteen muistiinpanot";

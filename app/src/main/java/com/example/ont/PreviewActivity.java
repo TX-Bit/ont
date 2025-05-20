@@ -12,6 +12,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.room.Room;
 
 import com.bumptech.glide.Glide;
+import com.example.ont.addnewdevice.AskInfo;
+import com.example.ont.database.AppDatabase;
+import com.example.ont.database.Device;
 
 public class PreviewActivity extends AppCompatActivity {
     private TextView textType, textMake, textModel, textNotes;
@@ -45,9 +48,9 @@ public class PreviewActivity extends AppCompatActivity {
             Device device = db.deviceDao().getLatestDevice(); // Assuming a method to fetch the latest device
             if (device != null) {
                 runOnUiThread(() -> {
-                    textType.setText("Type: " + device.type);
-                    textMake.setText("Make: " + device.make);
-                    textModel.setText("Model: " + device.model);
+                    textType.setText("Type: " + device.getModel());
+                    textMake.setText("Make: " + device.getMake());
+                    textModel.setText("Model: " + device.getModel());
                     textNotes.setText("Notes: " + device.notes);
 
                     // Load image using Glide
