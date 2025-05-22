@@ -3,7 +3,6 @@ package com.example.ont;
 import com.example.ont.database.AppDatabase;
 import com.example.ont.database.Device;
 import com.example.ont.database.DeviceAdapter;
-import com.example.ont.database.DeviceDao;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -30,6 +29,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.room.Room;
 
 import org.tensorflow.lite.Interpreter;
 
@@ -42,17 +42,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.ont.addnewdevice.AddNewDeviceActivity;
-import com.example.ont.database.Device;
 import com.google.firebase.firestore.FirebaseFirestore;
-import java.util.HashMap;
-import java.util.Map;
+
 public class MainActivity extends AppCompatActivity {
 
     private Interpreter tflite;
     private List<String> labels;
     private TextView resultTextView;
-    FirebaseFirestore db = FirebaseFirestore.getInstance();
-
 
     private final ActivityResultLauncher<Intent> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -68,18 +64,14 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
-
-
-
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                // Ei tehdä mitään – swipe back estetty
+                // Do nothing – swipe back disabled
             }
         });
 
-
+        // Load model and other initializations
         try {
             tflite = new Interpreter(loadModelFile());
             labels = LabelReader.loadLabels(getAssets().open("labels.txt"));
@@ -87,8 +79,7 @@ public class MainActivity extends AppCompatActivity {
             Log.e("MainActivity", "Error loading model", e);
         }
 
-        // Nappien kuuntelijat
-
+        // Button listeners
         Button buttonSelectFromList = findViewById(R.id.buttonSelectFromList);
         buttonSelectFromList.setOnClickListener(v -> showDeviceListDialog());
 
@@ -99,47 +90,77 @@ public class MainActivity extends AppCompatActivity {
         buttonAddNewDevice.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddNewDeviceActivity.class);
             startActivity(intent);
-
         });
 
-        // Kameran luvat
+        // Camera permissions
         requestCameraPermission();
-
     }
 
     @SuppressLint("NotifyDataSetChanged")
     private void showDeviceListDialog() {
-        // Inflate the dialog layout
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_device_list, null);
+        final List<Device> deviceList = new ArrayList<>();
+        final List<Device> filteredList = new ArrayList<>();
+        final DeviceAdapter[] adapter = new DeviceAdapter[1];
 
-        // Initialize RecyclerView and EditText
+        AppDatabase db = Room.databaseBuilder(getApplicationContext(),
+                AppDatabase.class, "devices.db").allowMainThreadQueries().build();
+
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_device_list, null);
         RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerView);
         EditText searchEditText = dialogView.findViewById(R.id.searchEditText);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        List<Device> deviceList = new ArrayList<>();
-        List<Device> filteredList = new ArrayList<>();
-        DeviceAdapter adapter = new DeviceAdapter(filteredList);
-        recyclerView.setAdapter(adapter);
 
-        // Fetch devices from Firestore
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        db.collection("devices")
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    deviceList.addAll(queryDocumentSnapshots.toObjects(Device.class));
-                    filteredList.addAll(deviceList); // Populate filteredList immediately
-                    adapter.notifyDataSetChanged();
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Failed to fetch devices", Toast.LENGTH_SHORT).show();
-                });
+// Dialog luodaan nyt vasta myöhemmin
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setTitle("Select a Device")
+                .setNegativeButton("Cancel", null)
+                .create();
 
-        // Filter devices based on search input
+// Luo adapteri ja aseta se myöhemmin
+        adapter[0] = new DeviceAdapter(filteredList, new DeviceAdapter.OnDeviceClickListener() {
+            @Override
+            public void onDeviceClick(Device device) {
+                Toast.makeText(MainActivity.this, "Selected: " + device.getMake(), Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+
+                Intent intent = new Intent(MainActivity.this, MenuActivity.class);
+                intent.putExtra("device", device);
+                startActivity(intent);
+                finish();
+            }
+
+            @Override
+            public void onDeviceLongClick(Device device) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage("Delete this device?")
+                        .setPositiveButton("Yes", (dialog, which) -> {
+                            new Thread(() -> {
+                                db.deviceDao().delete(device);
+                                deviceList.remove(device);
+                                filteredList.remove(device);
+                                runOnUiThread(adapter[0]::notifyDataSetChanged);
+                            }).start();
+                        })
+                        .setNegativeButton("No", null)
+                        .show();
+            }
+        });
+
+        recyclerView.setAdapter(adapter[0]);
+
+// Haetaan tietokannan laitteet taustasäikeessä
+        new Thread(() -> {
+            deviceList.addAll(db.deviceDao().getAllDevices());
+            filteredList.addAll(deviceList);
+            runOnUiThread(adapter[0]::notifyDataSetChanged);
+        }).start();
+
+// Hakukenttä
         searchEditText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                // No action needed
             }
 
             @Override
@@ -151,24 +172,22 @@ public class MainActivity extends AppCompatActivity {
                         filteredList.add(device);
                     }
                 }
-                adapter.notifyDataSetChanged();
+                adapter[0].notifyDataSetChanged();
             }
 
             @Override
             public void afterTextChanged(android.text.Editable s) {
-                // No action needed
             }
         });
 
-        // Create and show the dialog
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(dialogView)
-                .setTitle("Select a Device")
-                .setNegativeButton("Cancel", null)
-                .create();
-        dialog.show();
+        if (!isFinishing() && !isDestroyed()) {
+            dialog.show();
+        }
+
+
     }
-    private void openCamera() {
+
+        private void openCamera() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED) {
             Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -228,7 +247,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Avaa ponnahdusikkunan, jossa kysytään käyttäjältä, onko laite oikea
     private void showConfirmationDialog(String deviceName, float confidence) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
 
@@ -238,10 +256,7 @@ public class MainActivity extends AppCompatActivity {
 
         builder.setPositiveButton("YES", (dialog, which) -> {
             Toast.makeText(this, "Device accepted", Toast.LENGTH_SHORT).show();
-
-
             showMenu(deviceName);
-
         });
 
         builder.setNeutralButton("Try again", (dialog, which) -> openCamera());
@@ -258,13 +273,11 @@ public class MainActivity extends AppCompatActivity {
         builder.show();
     }
 
-
     private void showMenu(String deviceName) {
         Intent intent = new Intent(MainActivity.this, MenuActivity.class);
         intent.putExtra(MenuActivity.EXTRA_DEVICE_NAME, deviceName);
         startActivity(intent);
     }
-
 
     private ByteBuffer convertBitmapToByteBuffer(Bitmap bitmap) {
         int size = 224;
@@ -284,7 +297,6 @@ public class MainActivity extends AppCompatActivity {
         return byteBuffer;
     }
 
-
     private int getMaxIndex(float[] output) {
         int index = 0;
         float max = output[0];
@@ -303,10 +315,5 @@ public class MainActivity extends AppCompatActivity {
         if (tflite != null) {
             tflite.close();
         }
-
     }
-
-
-
-
 }

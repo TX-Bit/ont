@@ -10,7 +10,7 @@
         android:id="@+id/titleDevice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="50dp"
         android:gravity="center"
         android:text="SCHMERSAL"
         android:textColor="#FFFFFF"
@@ -31,7 +31,7 @@
         android:id="@+id/deviceImage"
         android:layout_below="@id/titleSubTitle"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="330dp"
         android:layout_marginTop="10dp"
         android:background="@drawable/switchi" />
 

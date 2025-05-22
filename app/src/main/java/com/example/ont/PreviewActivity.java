@@ -30,32 +30,34 @@ public class PreviewActivity extends AppCompatActivity {
         textModel = findViewById(R.id.textModel);
         textNotes = findViewById(R.id.textNotes);
         imageView = findViewById(R.id.imageView);
+
         Button acceptButton = findViewById(R.id.acceptButton);
-        acceptButton.setOnClickListener(View -> {
-
-                    AlertDialog.Builder builder = getBuilder();
-                    builder.show();
-
-                }
-        );
         Button backButton = findViewById(R.id.backButton);
+
+        // Get the device ID from the Intent
+        long deviceId = getIntent().getLongExtra("deviceId", -1);
+        if (deviceId == -1) {
+            Toast.makeText(this, "Invalid device ID", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         // Fetch data from the database
         AppDatabase db = Room.databaseBuilder(getApplicationContext(),
-                AppDatabase.class, "device-database").build();
+                AppDatabase.class, "devices.db").build();
 
         new Thread(() -> {
-            Device device = db.deviceDao().getLatestDevice(); // Assuming a method to fetch the latest device
+            Device device = db.deviceDao().getDeviceById((int) deviceId);
             if (device != null) {
                 runOnUiThread(() -> {
-                    textType.setText("Type: " + device.getModel());
+                    textType.setText("Type: " + device.getType());
                     textMake.setText("Make: " + device.getMake());
                     textModel.setText("Model: " + device.getModel());
-                    textNotes.setText("Notes: " + device.notes);
+                    textNotes.setText("Notes: " + device.getNotes());
 
                     // Load image using Glide
                     Glide.with(this)
-                            .load(device.picture)
+                            .load(device.getPicture())
                             .into(imageView);
                 });
             } else {
@@ -85,13 +87,7 @@ public class PreviewActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
-        builder.setNegativeButton("NO", (dialog, which) -> {
-            dialog.dismiss();
-        });
+        builder.setNegativeButton("NO", (dialog, which) -> dialog.dismiss());
         return builder;
     }
-
-
 }
-
-

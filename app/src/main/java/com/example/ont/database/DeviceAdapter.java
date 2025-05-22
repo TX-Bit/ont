@@ -15,9 +15,16 @@ import java.util.List;
 public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.DeviceViewHolder> {
 
     private final List<Device> deviceList;
+    private final OnDeviceClickListener listener;
 
-    public DeviceAdapter(List<Device> deviceList) {
+    public interface OnDeviceClickListener {
+        void onDeviceClick(Device device);
+        void onDeviceLongClick(Device device);
+    }
+
+    public DeviceAdapter(List<Device> deviceList, OnDeviceClickListener listener) {
         this.deviceList = deviceList;
+        this.listener = listener;
     }
 
     @NonNull
@@ -33,6 +40,12 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.DeviceView
         Device device = deviceList.get(position);
         holder.deviceMake.setText(device.getMake());
         holder.deviceModel.setText(device.getModel());
+
+        holder.itemView.setOnClickListener(v -> listener.onDeviceClick(device));
+        holder.itemView.setOnLongClickListener(v -> {
+            listener.onDeviceLongClick(device);
+            return true;
+        });
     }
 
     @Override
