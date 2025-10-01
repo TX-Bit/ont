@@ -6,20 +6,25 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.google.firebase.firestore.FirebaseFirestore;
 
+import androidx.annotation.OptIn;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.room.Room;
+import androidx.media3.common.util.UnstableApi;
 
 import com.bumptech.glide.Glide;
 import com.example.ont.addnewdevice.AskInfo;
-import com.example.ont.database.AppDatabase;
 import com.example.ont.database.Device;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class PreviewActivity extends AppCompatActivity {
     private TextView textType, textMake, textModel, textNotes;
+    // private VideoView videoView; // Declared but not initialized or used, consider removing if not needed.
     private ImageView imageView;
+    private String type, make, model, imagePath, manualLink, notesLink;
 
+    @OptIn(markerClass = UnstableApi.class)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,53 +38,64 @@ public class PreviewActivity extends AppCompatActivity {
 
         Button acceptButton = findViewById(R.id.acceptButton);
         Button backButton = findViewById(R.id.backButton);
+        Button cancelButton = findViewById(R.id.cancelButton);
 
-        // Get the device ID from the Intent
-        long deviceId = getIntent().getLongExtra("deviceId", -1);
-        if (deviceId == -1) {
-            Toast.makeText(this, "Invalid device ID", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
+        // Retrieve data from Intent
+        Intent intent = getIntent();
+        type = intent.getStringExtra("type");
+        make = intent.getStringExtra("make");
+        model = intent.getStringExtra("model");
+        imagePath = intent.getStringExtra("imagePath");
+        manualLink = intent.getStringExtra("manualLink");
+        notesLink = intent.getStringExtra("notesLink");
 
-        // Fetch data from the database
-        AppDatabase db = Room.databaseBuilder(getApplicationContext(),
-                AppDatabase.class, "devices.db").build();
+        // Display data
+        textType.setText("Type: " + type);
+        textMake.setText("Make: " + make);
+        textModel.setText("Model: " + model);
+        textNotes.setText("Notes: " + (notesLink != null ? notesLink : "No notes"));
 
-        new Thread(() -> {
-            Device device = db.deviceDao().getDeviceById((int) deviceId);
-            if (device != null) {
-                runOnUiThread(() -> {
-                    textType.setText("Type: " + device.getType());
-                    textMake.setText("Make: " + device.getMake());
-                    textModel.setText("Model: " + device.getModel());
-                    textNotes.setText("Notes: " + device.getNotes());
-
-                    // Load image using Glide
-                    Glide.with(this)
-                            .load(device.getPicture())
-                            .into(imageView);
-                });
-            } else {
-                runOnUiThread(() -> Toast.makeText(this, "No device found", Toast.LENGTH_SHORT).show());
-            }
-        }).start();
+        Glide.with(this)
+                .load(imagePath)
+                .into(imageView);
 
         acceptButton.setOnClickListener(v -> {
-            Toast.makeText(this, "Device accepted", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(PreviewActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
+            androidx.media3.common.util.Log.d("PreviewActivity", "Accept button clicked."); // LOKI
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+            Device device = new Device();
+            // ... (device-olion täyttö) ...
+            androidx.media3.common.util.Log.d("PreviewActivity", "Device object created: Type=" + device.getType() + ", Make=" + device.getMake()); // LOKI
+
+            db.collection("devices")
+                    .add(device)
+                    .addOnSuccessListener(documentReference -> {
+                        androidx.media3.common.util.Log.d("PreviewActivity", "Device saved successfully! Document ID: " + documentReference.getId()); // LOKI
+                        Toast.makeText(this, "Device saved to Firebase", Toast.LENGTH_SHORT).show();
+                        Intent mainIntent = new Intent(PreviewActivity.this, MainActivity.class);
+                        startActivity(mainIntent);
+                        finish();
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Error saving device: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        androidx.media3.common.util.Log.e("PreviewActivity", "Error saving device to Firebase", e); // TÄRKEÄ LOKI!
+                    });
         });
+
 
         backButton.setOnClickListener(v -> {
-            Intent intent = new Intent(PreviewActivity.this, AskInfo.class);
-            startActivity(intent);
+            Intent backIntent = new Intent(this, AskInfo.class);
+            startActivity(backIntent);
             finish();
-        });
-    }
+        }); // Correctly close backButton.setOnClickListener here
 
-    private AlertDialog.Builder getBuilder() {
+        cancelButton.setOnClickListener(v -> {
+            showConfirmationDialog();
+        }); // Correctly close cancelButton.setOnClickListener here
+
+    } // This is the end of onCreate method
+
+    private void showConfirmationDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setMessage("Cancel the process and return to main menu?");
         builder.setPositiveButton("YES", (dialog, which) -> {
@@ -88,6 +104,7 @@ public class PreviewActivity extends AppCompatActivity {
             finish();
         });
         builder.setNegativeButton("NO", (dialog, which) -> dialog.dismiss());
-        return builder;
+        builder.show();
     }
-}
+
+} // This is the end of the PreviewActivity class

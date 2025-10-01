@@ -21,7 +21,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ONT">
+        android:theme="@style/ATCtheme">
 
         <!-- Firebase ML Kit OCR -->
         <meta-data
@@ -33,74 +33,89 @@
             android:name=".PDFview"
             android:exported="true"
             android:label="Notes"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme" />
 
         <activity
             android:name=".addnewdevice.AddNewDeviceActivity"
             android:exported="true"
             android:label="Add new device"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme" />
+
 
         <activity
             android:name=".VideoCaptureActivity"
             android:exported="true"
             android:label="Video Capture"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme" />
 
         <activity
             android:name=".MenuActivity"
             android:exported="true"
             android:label="@string/title_activity_menu"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme" />
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/title_activity_main"
-            android:theme="@style/Theme.ONT">
-        <intent-filter>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent-filter>
+            android:theme="@style/ATCtheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
         </activity>
 
         <activity
             android:name=".addnewdevice.AskInfo"
             android:exported="true"
             android:label="Device Info"
-            android:theme="@style/Theme.ONT">
+            android:theme="@style/ATCtheme">
 
         </activity>
+
 
         <activity
             android:name=".addnewdevice.FirebaseImageViewerActivity"
             android:exported="true"
             android:label="Firebase Image Viewer"
-            android:theme="@style/Theme.ONT"/>
+            android:theme="@style/ATCtheme">
+
+
+           </activity>
 
         <activity
             android:name=".PreviewActivity"
             android:exported="true"
             android:label="Preview"
-            android:theme="@style/Theme.ONT"/>
+            android:theme="@style/ATCtheme"/>
 
         <activity
             android:name=".addnewdevice.FullscreenImageActivity"
             android:exported="true"
             android:label="Fullscreen Image"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme">
+
+
+    </activity>
 
         <activity
             android:name=".Satron"
             android:exported="true"
             android:label="Satron"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme" />
 
         <activity
             android:name=".PictureViewer"
             android:exported="true"
             android:label="Sivu"
-            android:theme="@style/Theme.ONT" />
+            android:theme="@style/ATCtheme" />
+        <activity
+            android:name=".addnewdevice.VideoCropActivity"
+            android:exported="true"
+            android:label="Video Preview"
+            android:theme="@style/ATCtheme" />
+
 
     </application>
 

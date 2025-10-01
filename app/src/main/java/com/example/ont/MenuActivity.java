@@ -3,8 +3,10 @@ package com.example.ont;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.bumptech.glide.Glide;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +21,9 @@ public class MenuActivity extends AppCompatActivity {
     Button buttonManual;
     Button buttonCheckList;
     Button buttonInstallation;
+    Button backButton;
+
+    ImageView image;
     String make, model, type;
 
 
@@ -28,7 +33,7 @@ public class MenuActivity extends AppCompatActivity {
         setContentView(R.layout.activity_menu);
 
 
-        Device device = (Device) getIntent().getSerializableExtra("device"); // Retrieve the Device object
+        Device device = (Device) getIntent().getSerializableExtra("device"); // Haetaan Device-olio Intentistä
 
         if (device != null) {
             String make = device.getMake();
@@ -55,20 +60,27 @@ public class MenuActivity extends AppCompatActivity {
             TextView titleSubTitle = findViewById(R.id.titleSubTitle);
             TextView deviceModel = findViewById(R.id.deviceModel);
 
-            titleDevice.setText(device.getMake()); // Set "make" to titleDevice
-            titleSubTitle.setText(device.getType()); // Set "type" to titleSubTitle
-            deviceModel.setText(device.getModel()); // Set "model" to deviceModel
+
+            image = findViewById(R.id.deviceImage);
+
+            Glide.with(this)
+                    .load(device.getPicture())
+                    .placeholder(R.drawable.switchi)
+                    .into(image);
+
+            titleDevice.setText(device.getMake());
+            titleSubTitle.setText(device.getType());
+            deviceModel.setText(device.getModel());
         }
 
         buttonNotes = findViewById(R.id.buttonNotes);
         buttonManual = findViewById(R.id.buttonManual);
         buttonCheckList = findViewById(R.id.buttonCheckList);
         buttonInstallation = findViewById(R.id.buttonInstallation);
+        backButton = findViewById(R.id.buttonBack);
 
         // Aina näkyvät napit
         buttonManual.setOnClickListener(v -> {
-            Toast.makeText(this, "Opening manual..." + device.getManual(), Toast.LENGTH_SHORT).show();
-
 
             if (device != null && device.getManual() != null) {
                 Intent intent = new Intent(MenuActivity.this, PDFview.class);
@@ -81,11 +93,16 @@ public class MenuActivity extends AppCompatActivity {
             }
         });
 
+        backButton.setOnClickListener(view -> {
+            Intent intent = new Intent(MenuActivity.this, MainActivity.class);
+
+            startActivity(intent);
+        });
+
 
 
         buttonCheckList.setOnClickListener(v -> {
-
-
+    // tyhjää täynnä tämä
         });
 
         String deviceName = getIntent().getStringExtra(EXTRA_DEVICE_NAME);

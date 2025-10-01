@@ -1,7 +1,72 @@
-<resources>
-    <string name="app_name">ONT</string>
-    <string name="title_activity_main">MainActivity</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="title_activity_menu">Menu</string>
-</resources>
+
+    <resources>
+        <string name="app_name">ONT</string> <!-- Tai mikä sovelluksesi nimi onkaan -->
+
+        <!-- MainActivity: Yleiset & Virheet -->
+        <string name="error_loading_model">Error loading recognition model.</string>
+        <string name="no_camera_permission_granted">No camera permission granted.</string>
+        <string name="camera_permission_granted">Camera permission granted.</string>
+        <string name="camera_permission_denied">Camera permission denied. The app cannot recognize devices without camera access.</string>
+        <string name="no_camera_app_found">No camera application found to handle image capture.</string>
+        <string name="labels_not_found">Label file (labels.txt) not found. Cannot classify.</string>
+        <string name="error_model_not_initialized">Recognition model is not initialized.</string>
+        <string name="error_classification">Error during device recognition.</string>
+        <string name="error_invalid_prediction">Error: Invalid prediction result from model.</string>
+
+        <!-- MainActivity: Device List Dialog -->
+        <string name="select_a_device_title">Select a Device</string>
+        <string name="delete_device_confirmation">Delete device %s?</string> <!-- %s will be replaced by device name -->
+        <string name="device_deleted_success">Device deleted successfully.</string>
+        <string name="error_deleting_device">Error deleting device: %s</string> <!-- %s will be replaced by error message -->
+        <string name="error_device_id_missing">Error: Device ID missing. Cannot delete.</string>
+        <string name="no_devices_found_in_db">No devices found in the database.</string>
+        <string name="error_loading_devices">Error loading devices: %s</string> <!-- %s will be replaced by error message -->
+        <string name="search_hint">Search devices...</string> <!-- Lisätty hakukentän vihjeeksi -->
+
+        <!-- MainActivity: Recognition Dialogs & Results -->
+        <string name="recognition_result_format">Recognized: %s\nConfidence: %s%%</string> <!-- %s for name, %s for confidence -->
+        <string name="device_recognized_title">Device Recognized</string>
+        <string name="recognized_device_confirmation_dialog">Is the following correct?\n\n%s</string> <!-- %s will be the full result string -->
+        <string name="not_recognized_title_dialog">Not Recognized</string>
+        <string name="not_recognized_message_retry_dialog">The device could not be confidently recognized.\n\n%s\n\nWould you like to try again?</string> <!-- %s will be the full result string -->
+        <string name="device_accepted_toast">Device %s accepted.</string> <!-- %s for device name -->
+        <string name="device_details_not_found_toast">Details for device \'%s\' not found in database.</string> <!-- %s for device name -->
+        <string name="device_not_found_in_db_toast">Device \'%s\' was not found in the database.</string> <!-- %s for device name -->
+
+
+        <!-- General UI Strings (esimerkkejä, joita saatat tarvita) -->
+        <string name="yes">Yes</string>
+        <string name="no">No</string>
+        <string name="cancel">Cancel</string>
+        <string name="try_again">Try Again</string>
+        <string name="submit">Submit</string>
+        <string name="save">Save</string>
+        <string name="loading">Loading...</string>
+
+        <!-- AddNewDeviceActivity (esimerkkejä) -->
+        <string name="add_new_device_title">Add New Device</string>
+        <string name="hint_device_type">Device Type (e.g., Router, Switch)</string>
+        <string name="hint_device_make">Make (e.g., Cisco, TP-Link)</string>
+        <string name="hint_device_model">Model (e.g., Archer C7, Catalyst 2960)</string>
+        <string name="hint_manual_link">Manual Link (optional)</string>
+        <string name="hint_notes">Notes (optional)</string>
+        <string name="hint_webpage_link">Webpage Link (optional)</string>
+        <string name="button_take_picture">Take Picture</string>
+        <string name="device_saved_success">Device saved successfully.</string>
+        <string name="error_saving_device">Error saving device: %s</string>
+        <string name="fill_required_fields">Please fill in Type, Make, and Model.</string>
+
+
+        <!-- MenuActivity (esimerkkejä) -->
+        <string name="menu_show_manual">Show Manual</string>
+        <string name="menu_show_notes">Show Notes</string>
+        <string name="menu_show_webpage">Visit Webpage</string>
+        <string name="manual_not_available">Manual not available for this device.</string>
+        <string name="notes_not_available">No notes available for this device.</string>
+        <string name="webpage_not_available">Webpage not available for this device.</string>
+        <string name="error_opening_link">Could not open link.</string>
+        <string name="title_activity_menu" />
+        <string name="title_activity_main" />
+
+    </resources>
+

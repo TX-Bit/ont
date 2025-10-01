@@ -10,7 +10,7 @@
         android:id="@+id/titleDevice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="50dp"
+        android:layout_marginTop="100dp"
         android:gravity="center"
         android:text="SCHMERSAL"
         android:textColor="#FFFFFF"
@@ -100,5 +100,18 @@
             android:textSize="14sp"
             android:visibility="gone" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/buttonBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Back to menu"
+        android:textColor="#ffffff"
+        android:background="@drawable/button_background"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="30dp"
+        android:textSize="16sp" />
+
 
 </RelativeLayout>
