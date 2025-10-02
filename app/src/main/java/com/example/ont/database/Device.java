@@ -6,33 +6,26 @@ import com.google.firebase.firestore.Exclude; // Jos haluat jättää kenttiä p
 
 import java.io.Serializable;
 
-// Poistetaan Room-annotaatiot, koska emme enää käytä Roomia tämän luokan kanssa suoraan näin.
-// Jos haluaisit käyttää tätä luokkaa SEKÄ Roomin ETTÄ Firebasen kanssa, pitäisit @Entity:n.
-// Tässä tapauksessa oletetaan, että pääasiallinen käyttö on nyt Firebasen kanssa.
-// @Entity(tableName = "devices")
+
 public class Device implements Serializable { // Lisätään Serializable
 
     @DocumentId // Kertoo Firebaselle, että tähän kenttään tallennetaan dokumentin ID
     private String documentId; // Kenttä dokumentin ID:lle
-
-    // @PrimaryKey(autoGenerate = true) // Room-spesifinen, poistetaan
-    // private int id; // Korvataan String documentId:llä Firebaselle
 
     private String make;
     private String model;
     private String type;
     private String manual;
     private String notes;
-    private String webpage; // Lisätty aiemman esimerkin perusteella
+    private String webpage;
     private String picture; // optional
 
     // Argumentiton konstruktori VAADITAAN Firebaselle
     public Device() {
     }
 
-    // Voit pitää tämän konstruktorin sovelluslogiikkaa varten,
-    // mutta Firebase käyttää ensisijaisesti argumentitonta konstruktoria ja settereitä.
-    // @Ignore // Ei enää tarvita Room-kontekstissa
+    // Konstruktori kaikkien kenttien kanssa (ilman id:tä, koska se tulee Firebasesta)
+
     public Device(String type, String make, String model, String manual, String notes, String webpage, String picture) {
         this.type = type;
         this.make = make;
@@ -43,7 +36,6 @@ public class Device implements Serializable { // Lisätään Serializable
         this.picture = picture;
     }
 
-    // --- Getterit ja Setterit ---
 
     public String getDocumentId() {
         return documentId;
@@ -53,9 +45,6 @@ public class Device implements Serializable { // Lisätään Serializable
         this.documentId = documentId;
     }
 
-    // Poistetaan vanha id (int) getter/setter, jos et enää tarvitse sitä.
-    // public int getId() { return id; }
-    // public void setId(int id) { this.id = id; }
 
 
     public String getMake() {
@@ -114,9 +103,5 @@ public class Device implements Serializable { // Lisätään Serializable
         this.picture = picture;
     }
 
-    // Esimerkki @Exclude-annotaation käytöstä, jos et halua tallentaa jotain kenttää Firebaseen:
-    // @Exclude
-    // public String getSomeTemporaryValue() {
-    //     return "this won't be saved to Firebase";
-    // }
+
 }

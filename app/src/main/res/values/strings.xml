@@ -1,6 +1,6 @@
 
     <resources>
-        <string name="app_name">ONT</string> <!-- Tai mikä sovelluksesi nimi onkaan -->
+        <string name="app_name">ONT</string>
 
         <!-- MainActivity: Yleiset & Virheet -->
         <string name="error_loading_model">Error loading recognition model.</string>
@@ -34,7 +34,7 @@
         <string name="device_not_found_in_db_toast">Device \'%s\' was not found in the database.</string> <!-- %s for device name -->
 
 
-        <!-- General UI Strings (esimerkkejä, joita saatat tarvita) -->
+        <!-- General UI Strings -->
         <string name="yes">Yes</string>
         <string name="no">No</string>
         <string name="cancel">Cancel</string>
@@ -43,7 +43,7 @@
         <string name="save">Save</string>
         <string name="loading">Loading...</string>
 
-        <!-- AddNewDeviceActivity (esimerkkejä) -->
+        <!-- AddNewDeviceActivity -->
         <string name="add_new_device_title">Add New Device</string>
         <string name="hint_device_type">Device Type (e.g., Router, Switch)</string>
         <string name="hint_device_make">Make (e.g., Cisco, TP-Link)</string>
@@ -57,7 +57,7 @@
         <string name="fill_required_fields">Please fill in Type, Make, and Model.</string>
 
 
-        <!-- MenuActivity (esimerkkejä) -->
+        <!-- MenuActivity -->
         <string name="menu_show_manual">Show Manual</string>
         <string name="menu_show_notes">Show Notes</string>
         <string name="menu_show_webpage">Visit Webpage</string>

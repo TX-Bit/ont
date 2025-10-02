@@ -1,7 +1,9 @@
 package com.example.ont;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -20,10 +22,11 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class PreviewActivity extends AppCompatActivity {
     private TextView textType, textMake, textModel, textNotes;
-    // private VideoView videoView; // Declared but not initialized or used, consider removing if not needed.
+
     private ImageView imageView;
     private String type, make, model, imagePath, manualLink, notesLink;
 
+    @SuppressLint("SetTextI18n")
     @OptIn(markerClass = UnstableApi.class)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,7 +56,12 @@ public class PreviewActivity extends AppCompatActivity {
         textType.setText("Type: " + type);
         textMake.setText("Make: " + make);
         textModel.setText("Model: " + model);
-        textNotes.setText("Notes: " + (notesLink != null ? notesLink : "No notes"));
+        if (notesLink != null && !notesLink.isEmpty()) {
+            textNotes.setText("Notes: " + notesLink);
+            textNotes.setVisibility(View.VISIBLE);
+        } else {
+            textNotes.setVisibility(View.GONE);
+        }
 
         Glide.with(this)
                 .load(imagePath)
@@ -64,13 +72,23 @@ public class PreviewActivity extends AppCompatActivity {
             FirebaseFirestore db = FirebaseFirestore.getInstance();
 
             Device device = new Device();
+
+            device.setType(type);
+            device.setMake(make);
+            device.setModel(model);
+            device.setPicture(imagePath);
+            device.setManual(manualLink);
+            device.setNotes(notesLink);
+
+
+
             // ... (device-olion täyttö) ...
-            androidx.media3.common.util.Log.d("PreviewActivity", "Device object created: Type=" + device.getType() + ", Make=" + device.getMake()); // LOKI
+            androidx.media3.common.util.Log.d("PreviewActivity", "Device object created: Type=" + device.getType() + ", Make=" + device.getMake());
 
             db.collection("devices")
                     .add(device)
                     .addOnSuccessListener(documentReference -> {
-                        androidx.media3.common.util.Log.d("PreviewActivity", "Device saved successfully! Document ID: " + documentReference.getId()); // LOKI
+                        androidx.media3.common.util.Log.d("PreviewActivity", "Device saved successfully! Document ID: " + documentReference.getId());
                         Toast.makeText(this, "Device saved to Firebase", Toast.LENGTH_SHORT).show();
                         Intent mainIntent = new Intent(PreviewActivity.this, MainActivity.class);
                         startActivity(mainIntent);
@@ -78,7 +96,7 @@ public class PreviewActivity extends AppCompatActivity {
                     })
                     .addOnFailureListener(e -> {
                         Toast.makeText(this, "Error saving device: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        androidx.media3.common.util.Log.e("PreviewActivity", "Error saving device to Firebase", e); // TÄRKEÄ LOKI!
+                        androidx.media3.common.util.Log.e("PreviewActivity", "Error saving device to Firebase", e);
                     });
         });
 
@@ -87,13 +105,13 @@ public class PreviewActivity extends AppCompatActivity {
             Intent backIntent = new Intent(this, AskInfo.class);
             startActivity(backIntent);
             finish();
-        }); // Correctly close backButton.setOnClickListener here
+        });
 
         cancelButton.setOnClickListener(v -> {
             showConfirmationDialog();
-        }); // Correctly close cancelButton.setOnClickListener here
+        });
 
-    } // This is the end of onCreate method
+    }
 
     private void showConfirmationDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -107,4 +125,4 @@ public class PreviewActivity extends AppCompatActivity {
         builder.show();
     }
 
-} // This is the end of the PreviewActivity class
+}

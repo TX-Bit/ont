@@ -95,8 +95,8 @@ public class MenuActivity extends AppCompatActivity {
 
         backButton.setOnClickListener(view -> {
             Intent intent = new Intent(MenuActivity.this, MainActivity.class);
-
             startActivity(intent);
+            this.finish();
         });
 
 

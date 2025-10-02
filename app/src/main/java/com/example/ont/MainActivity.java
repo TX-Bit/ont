@@ -167,7 +167,7 @@ public class MainActivity extends AppCompatActivity {
         EditText searchEditText = dialogView.findViewById(R.id.searchEditText);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(deviceAdapter); // Käytä luokan jäsenmuuttujaa
+        recyclerView.setAdapter(deviceAdapter);
 
         final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
@@ -280,9 +280,7 @@ public class MainActivity extends AppCompatActivity {
         return buffer;
     }
 
-    // Jos sinun tarvitsee lukea jokin muu tekstitiedosto assets-kansiosta (kuten labels.txt),
-    // LabelReader.java todennäköisesti hoitaa sen jo oikein.
-    // Mutta jos sinulla olisi tarve lukea yleinen tekstitiedosto assets-kansiosta, tässä esimerkki:
+
     private String readAssetTextFile(String fileName) throws IOException {
         StringBuilder stringBuilder = new StringBuilder();
         InputStream inputStream = null;
@@ -393,11 +391,11 @@ public class MainActivity extends AppCompatActivity {
                             intent.putExtra("device", selectedDevice);
                             startActivity(intent);
                         } else {
-                            Log.w(TAG, "Fetched device is null after conversion for: " + recognizedDeviceName);
+                            Log.d(TAG, "Fetched device is null after conversion for: " + recognizedDeviceName);
                             Toast.makeText(MainActivity.this, getString(R.string.device_details_not_found_toast, recognizedDeviceName), Toast.LENGTH_SHORT).show();
                         }
                     } else {
-                        Log.w(TAG, "Error finding device in Firebase or device not found for: " + recognizedDeviceName, task.getException());
+                        Log.d(TAG, "Error finding device in Firebase or device not found for: " + recognizedDeviceName, task.getException());
                         Toast.makeText(MainActivity.this, getString(R.string.device_not_found_in_db_toast, recognizedDeviceName), Toast.LENGTH_LONG).show();
                     }
                 });
