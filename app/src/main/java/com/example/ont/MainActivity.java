@@ -8,13 +8,13 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -32,16 +32,20 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
 
 import org.tensorflow.lite.Interpreter;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
@@ -56,8 +60,9 @@ public class MainActivity extends AppCompatActivity {
     private List<String> labels;
     private TextView resultTextView;
     private FirebaseFirestore db;
-    private DeviceAdapter deviceAdapter; // DeviceAdapter luokan jäsenmuuttujana
+    private DeviceAdapter deviceAdapter;
 
+    // Alusta kamera
     private final ActivityResultLauncher<Intent> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
@@ -74,10 +79,29 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+    private String currentLanguage = "EN";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        // Kirjautuminen ja asetukset vielä tekemättä
+
+
+        MaterialToolbar topAppBar = findViewById(R.id.topAppBar);
+        topAppBar.setNavigationOnClickListener(v -> Toast.makeText(this, "User profile clicked", Toast.LENGTH_SHORT).show());
+
+        topAppBar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_settings) {
+                Toast.makeText(this, "Settings clicked", Toast.LENGTH_SHORT).show();
+                return true;
+            } else if (item.getItemId() == R.id.action_language) {
+                toggleLanguage(item);
+                return true;
+            }
+            return false;
+        });
 
         resultTextView = findViewById(R.id.resultTextView);
         db = FirebaseFirestore.getInstance();
@@ -85,27 +109,61 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                // Do nothing – swipe back disabled
+                // Sivun takaisinpainaminen estetty
             }
         });
 
-        // Load LiteRT model
-        try {
-            ByteBuffer modelBuffer = loadModelFile();
-            tflite = new Interpreter(modelBuffer);
-            labels = LabelReader.loadLabels(getAssets().open("labels.txt"));
-        } catch (IOException e) {
-            Log.e(TAG, "Error loading model or labels", e);
-            resultTextView.setText(getString(R.string.error_loading_model));
-            Toast.makeText(this, getString(R.string.error_loading_model), Toast.LENGTH_LONG).show();
-        }
+        // Asynkroninen mallin lataus Firebase:sta
+        loadModelFileFromFirebase(new OnModelLoaded() {
+            @Override
+            public void onLoaded(ByteBuffer modelBuffer) {
+                runOnUiThread(() -> {
+                    try {
+                        tflite = new Interpreter(modelBuffer);
 
-        // Button listeners
+                        loadLabelsFileFromFirebase(new OnLabelsLoaded() {
+                            @Override
+                            public void onLoaded(List<String> loadedLabels) {
+                                labels = loadedLabels;
+                                Log.d(TAG, "Model and labels loaded successfully. labels count: " + (labels != null ? labels.size() : 0));
+                            }
+
+                            @Override
+                            public void onError(Exception e) {
+                                Log.e(TAG, "Error loading labels from Firebase", e);
+                                resultTextView.setText(getString(R.string.error_loading_model));
+                                Toast.makeText(MainActivity.this, getString(R.string.error_loading_model), Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error initializing interpreter", e);
+                        resultTextView.setText(getString(R.string.error_loading_model));
+                        Toast.makeText(MainActivity.this, getString(R.string.error_loading_model), Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Exception e) {
+                Log.e(TAG, "Failed to load model from Firebase", e);
+                runOnUiThread(() -> {
+                    resultTextView.setText(getString(R.string.error_loading_model));
+                    Toast.makeText(MainActivity.this, getString(R.string.error_loading_model), Toast.LENGTH_LONG).show();
+                });
+            }
+        });
+
+        // Valitse laite listasta -nappi
+
         Button buttonSelectFromList = findViewById(R.id.buttonSelectFromList);
         buttonSelectFromList.setOnClickListener(v -> showDeviceListDialog());
 
+        // Tunnista laite kameralla -nappi
+
         Button buttonRecognize = findViewById(R.id.buttonRecognize);
         buttonRecognize.setOnClickListener(v -> openCamera());
+
+        // Lisää uusi laite -nappi
 
         Button buttonAddNewDevice = findViewById(R.id.buttonAddNew);
         buttonAddNewDevice.setOnClickListener(v -> {
@@ -116,22 +174,43 @@ public class MainActivity extends AppCompatActivity {
         requestCameraPermission();
     }
 
+    public boolean onPrepareOptionsMenu(android.view.Menu menu) {
+        MenuItem langItem = menu.findItem(R.id.action_language);
+        View langLayout = langItem.getActionView();
+        if (langLayout != null) {
+            TextView langText = langLayout.findViewById(R.id.text_language_code);
+            langText.setText(currentLanguage);
+        }
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+
+    private void toggleLanguage(MenuItem item) {
+        if (currentLanguage.equals("EN")) {
+            currentLanguage = "FI";
+            Toast.makeText(this, "Kieli vaihdettu suomeksi", Toast.LENGTH_SHORT).show();
+        } else {
+            currentLanguage = "EN";
+            Toast.makeText(this, "Language switched to English", Toast.LENGTH_SHORT).show();
+        }
+        invalidateOptionsMenu();
+    }
+
     @SuppressLint("NotifyDataSetChanged")
     private void showDeviceListDialog() {
         final List<Device> deviceListFromFirebase = new ArrayList<>();
         final List<Device> filteredList = new ArrayList<>();
 
-        // Alusta luokan jäsenmuuttuja deviceAdapter
+
         deviceAdapter = new DeviceAdapter(filteredList, new DeviceAdapter.OnDeviceClickListener() {
             @Override
             public void onDeviceClick(Device device) {
                 Intent intent = new Intent(MainActivity.this, MenuActivity.class);
                 intent.putExtra("device", device);
                 startActivity(intent);
-                // Tässä voisi myös sulkea dialogin, jos dialog-muuttuja on saatavilla
-                // esim. tekemällä dialog-muuttujasta final ja siirtämällä sen alustus ennen adapterin alustusta
             }
 
+            // Laitetta pitkään painettaessa kysytään poistetaanko laite
             @Override
             public void onDeviceLongClick(Device device) {
                 new AlertDialog.Builder(MainActivity.this)
@@ -202,6 +281,9 @@ public class MainActivity extends AppCompatActivity {
         searchEditText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            // Suodattaa laitelistaa kirjoitetun tekstin perusteella
+
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 filteredList.clear();
@@ -222,8 +304,7 @@ public class MainActivity extends AppCompatActivity {
                     deviceAdapter.notifyDataSetChanged();
                 }
             }
-            @Override
-            public void afterTextChanged(Editable s) {}
+            @Override public void afterTextChanged(Editable s) {}
         });
 
         if (!isFinishing() && !isDestroyed()) {
@@ -234,11 +315,7 @@ public class MainActivity extends AppCompatActivity {
     private void openCamera() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-           // if (cameraIntent.resolveActivity(getPackageManager()) != null) {
-                cameraLauncher.launch(cameraIntent);
-           // } else {
-           //     Toast.makeText(this, getString(R.string.no_camera_app_found), Toast.LENGTH_SHORT).show();
-           // }
+            cameraLauncher.launch(cameraIntent);
         } else {
             resultTextView.setText(getString(R.string.no_camera_permission_granted));
         }
@@ -263,53 +340,77 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private ByteBuffer loadModelFile() throws IOException {
-        // Oikea tapa ladata tiedosto assets-kansiosta TensorFlow Litea varten
-        AssetFileDescriptor fileDescriptor = getAssets().openFd("model.tflite");
-        FileInputStream inputStream = new FileInputStream(fileDescriptor.getFileDescriptor());
-        FileChannel fileChannel = inputStream.getChannel();
-        long startOffset = fileDescriptor.getStartOffset();
-        long declaredLength = fileDescriptor.getDeclaredLength();
-        ByteBuffer buffer = fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
-
-        // Sulje streamit ja kuvaaja
-        fileChannel.close();
-        inputStream.close();
-        fileDescriptor.close();
-
-        return buffer;
+    private interface OnModelLoaded {
+        void onLoaded(ByteBuffer modelBuffer);
+        void onError(Exception e);
     }
 
+    private interface OnLabelsLoaded {
+        void onLoaded(List<String> labels);
+        void onError(Exception e);
+    }
 
-    private String readAssetTextFile(String fileName) throws IOException {
-        StringBuilder stringBuilder = new StringBuilder();
-        InputStream inputStream = null;
-        BufferedReader reader = null;
+    // Lataa `files/model.tflite` Firebase Storage:sta ja palauttaa ByteBufferin callbackin kautta.
+    private void loadModelFileFromFirebase(OnModelLoaded callback) {
         try {
-            inputStream = getAssets().open(fileName); // Käytä AssetManageria tiedoston avaamiseen
-            reader = new BufferedReader(new InputStreamReader(inputStream));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                stringBuilder.append(line).append('\n');
-            }
-        } finally {
-            try {
-                if (reader != null) {
-                    reader.close();
-                }
-                if (inputStream != null) {
-                    inputStream.close();
-                }
-            } catch (IOException e) {
-                Log.e(TAG, "Error closing asset file streams", e);
-            }
+            String gsUrl = "gs://oppari-1e7a8.firebasestorage.app";
+            StorageReference storageRef = FirebaseStorage.getInstance().getReferenceFromUrl(gsUrl)
+                    .child("files/model.tflite");
+
+            File localFile = new File(getCacheDir(), "model.tflite");
+            storageRef.getFile(localFile)
+                    .addOnSuccessListener(taskSnapshot -> {
+                        try (FileInputStream fis = new FileInputStream(localFile);
+                             FileChannel fileChannel = fis.getChannel()) {
+
+                            ByteBuffer buffer = fileChannel.map(FileChannel.MapMode.READ_ONLY, 0, fileChannel.size());
+                            buffer.order(ByteOrder.nativeOrder());
+                            callback.onLoaded(buffer);
+                        } catch (IOException e) {
+                            callback.onError(e);
+                        }
+                    })
+                    .addOnFailureListener(callback::onError);
+        } catch (Exception e) {
+            callback.onError(e);
         }
-        // Poista viimeinen rivinvaihto, jos se ei ole toivottavaa
-        if (stringBuilder.length() > 0 && stringBuilder.charAt(stringBuilder.length() - 1) == '\n') {
-            stringBuilder.setLength(stringBuilder.length() - 1);
-        }
-        return stringBuilder.toString();
     }
+
+    private void loadLabelsFileFromFirebase(OnLabelsLoaded callback) {
+        try {
+            String gsUrl = "gs://oppari-1e7a8.firebasestorage.app/files";
+            StorageReference storageRef = FirebaseStorage.getInstance().getReferenceFromUrl(gsUrl)
+                    .child("labels.txt");
+
+            File localFile = new File(getCacheDir(), "labels.txt");
+            storageRef.getFile(localFile)
+                    .addOnSuccessListener(taskSnapshot -> {
+                        try (InputStream is = new FileInputStream(localFile)) {
+                            List<String> loaded = null;
+                            try {
+                                loaded = LabelReader.loadLabels(is); // Yritä ladata käyttäen LabelReader-luokkaa
+                            } catch (Exception ignored) {
+                            }
+                            if (loaded == null) {
+                                loaded = new ArrayList<>();
+                                try (BufferedReader br = new BufferedReader(new FileReader(localFile))) {
+                                    String line;
+                                    while ((line = br.readLine()) != null) {
+                                        if (!line.trim().isEmpty()) loaded.add(line.trim());
+                                    }
+                                }
+                            }
+                            callback.onLoaded(loaded);
+                        } catch (IOException e) {
+                            callback.onError(e);
+                        }
+                    })
+                    .addOnFailureListener(callback::onError);
+        } catch (Exception e) {
+            callback.onError(e);
+        }
+    }
+
     public void classifyImage(Bitmap bitmap) {
         if (tflite == null) {
             Log.e(TAG, "TFLite model is not initialized.");
@@ -344,17 +445,12 @@ public class MainActivity extends AppCompatActivity {
         String predictedLabel = labels.get(predictedIndex);
         float confidence = output[0][predictedIndex];
 
-        String resultString = getString(R.string.recognition_result_format,
-                predictedLabel,
-                String.format(Locale.US, "%.1f", confidence * 100));
-        resultTextView.setText(resultString);
+// predictedLabel on tässä vaiheessa imageId-numero (esim. "2")
+        fetchDeviceTypeFromFirebase(predictedLabel, confidence);
 
-        if (confidence < 0.5) {
-            showRetryDialog(resultString);
-        } else {
-            showConfirmationDialog(predictedLabel, confidence, resultString);
-        }
     }
+
+    // Avaa pop-up dialogin, jossa käyttäjältä kysytään vahvistusta tunnistetusta laitteesta
 
     private void showConfirmationDialog(String deviceName, float confidence, String resultString) {
         new AlertDialog.Builder(this)
@@ -364,11 +460,12 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, getString(R.string.device_accepted_toast, deviceName), Toast.LENGTH_SHORT).show();
                     showMenuForDevice(deviceName);
                 })
-                .setNeutralButton(getString(R.string.try_again), (dialog, which) -> openCamera())
+                .setNeutralButton(getString(R.string.no), (dialog, which) -> showRetryDialog(resultString))
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
     }
 
+    // Yritä uudelleen tunnistusta
     private void showRetryDialog(String resultString) {
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.not_recognized_title_dialog))
@@ -377,6 +474,8 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
     }
+
+    // Näyttää laitteen valikon tunnistetun laitteen nimen perusteella
 
     private void showMenuForDevice(String recognizedDeviceName) {
         db.collection("devices")
@@ -401,6 +500,7 @@ public class MainActivity extends AppCompatActivity {
                 });
     }
 
+    // Muuntaa Bitmap-kuvan ByteBuffer-muotoon TFLite-mallia varten
     private ByteBuffer convertBitmapToByteBuffer(Bitmap bitmap) {
         int inputSize = 224;
         ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * inputSize * inputSize * 3);
@@ -420,6 +520,7 @@ public class MainActivity extends AppCompatActivity {
         return byteBuffer;
     }
 
+    // Hakee suurimman arvon indeksin taulukosta
     private int getMaxIndex(float[] output) {
         if (output == null || output.length == 0) {
             Log.e(TAG, "Output array for getMaxIndex is null or empty.");
@@ -435,6 +536,46 @@ public class MainActivity extends AppCompatActivity {
         }
         return index;
     }
+
+
+     // Hakee laitteen tyypin Firestore-tietokannasta imageId:n perusteella.
+     // Kun tyyppi löytyy, se korvaa predictedLabelin ja näyttää sen TextView:ssä.
+
+    @SuppressLint("SetTextI18n")
+    private void fetchDeviceTypeFromFirebase(String imageId, float confidence) {
+        db.collection("devices")
+                .whereEqualTo("imageId", imageId)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    if (!querySnapshot.isEmpty()) {
+                        String deviceType = querySnapshot.getDocuments().get(0).getString("type");
+
+                        if (deviceType != null && !deviceType.isEmpty()) {
+                            String resultString = getString(R.string.recognition_result_format,
+                                    deviceType,
+                                    String.format(Locale.US, "%.1f", confidence * 100));
+
+                            resultTextView.setText(resultString);
+
+                            // Näytetään varmistusdialogi laitteen tyypistä
+                            showConfirmationDialog(deviceType, confidence, resultString);
+                        } else {
+                            resultTextView.setText(getString(R.string.device_type_not_found));
+                            Toast.makeText(this, "Type-field not found", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        resultTextView.setText(getString(R.string.device_not_found_in_db_toast, imageId));
+                        Toast.makeText(this, "Device not found " + imageId, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Virhe Firestore-haussa: " + e.getMessage(), e);
+                    resultTextView.setText("Error fetching device type");
+                });
+    }
+
+    // Sulje TFLite-tulkki aktiviteetin tuhoutuessa
 
     @Override
     protected void onDestroy() {

@@ -19,7 +19,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
-import androidx.camera.core.processing.SurfaceProcessorNode;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.video.FileOutputOptions;
 import androidx.camera.video.PendingRecording;
@@ -34,7 +33,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.ont.addnewdevice.FirebaseImageViewerActivity;
-import com.example.ont.addnewdevice.VideoCropActivity;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -44,22 +42,21 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+
 
 public class VideoCaptureActivity extends AppCompatActivity {
 
     private PreviewView viewFinder;
     private VideoCapture<Recorder> videoCapture;
     private Recording recording;
-    private ExecutorService cameraExecutor;
+
     private Button buttonStartRecording;
 
     private RelativeLayout loadingLayout;
     private ProgressBar progressBar;
     private TextView textView;
 
-    private Handler handler = new Handler();
+    private final Handler handler = new Handler();
     private static final int MAX_DURATION = 20000; // Videon pituus max. 20 sekuntia
 
     @SuppressLint("MissingInflatedId")
@@ -86,11 +83,9 @@ public class VideoCaptureActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         textView = findViewById(R.id.textView);
 
-        cameraExecutor = Executors.newSingleThreadExecutor();
-
         if (!hasPermissions()) {
             ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 10);
+                    new String[]{Manifest.permission.CAMERA}, 10);
         } else {
             startCamera();
         }
@@ -105,8 +100,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
     }
 
     private boolean hasPermissions() {
-        return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void startCamera() {
@@ -148,56 +142,38 @@ public class VideoCaptureActivity extends AppCompatActivity {
 
         PendingRecording pendingRecording = recorder.prepareRecording(this, outputOptions);
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            pendingRecording = pendingRecording.withAudioEnabled();
-        }
-
-        // Sisällä startRecording()-metodin pendingRecording.start()-kutsun callbackissa:
-        recording = pendingRecording.start(ContextCompat.getMainExecutor(this), event -> {
-            if (event instanceof VideoRecordEvent.Finalize) {
-                VideoRecordEvent.Finalize finalizeEvent = (VideoRecordEvent.Finalize) event;
+            recording = pendingRecording.start(ContextCompat.getMainExecutor(this), event -> {
+            if (event instanceof VideoRecordEvent.Finalize finalizeEvent) {
                 if (!finalizeEvent.hasError()) {
                     Uri savedUri = finalizeEvent.getOutputResults().getOutputUri();
                     Log.d("VideoCaptureActivity", "Video saved to: " + savedUri.getPath());
 
-                    // Olettaen, että videoFile on edelleen saatavilla tässä skoopissa
-                    // (se on startRecording()-metodin paikallinen muuttuja, joten sen pitäisi olla)
-                    if (videoFile != null && videoFile.exists()) {
-                        // KUTSU UPLOADTOFIREBASE TÄSSÄ!
+                    if (videoFile.exists()) {
                         uploadToFirebase(videoFile);
                     } else {
                         Log.e("VideoCaptureActivity", "Video file is null or does not exist after recording.");
                         Toast.makeText(this, "Error accessing recorded video file.", Toast.LENGTH_SHORT).show();
-                        // Harkitse, mitä tässä tilanteessa tehdään, ehkä paluu MainActivityyn.
-                        // Intent intent = new Intent(VideoCaptureActivity.this, MainActivity.class);
-                        // startActivity(intent);
-                        // finish();
+
+                        Intent intent = new Intent(VideoCaptureActivity.this, MainActivity.class);
+                        startActivity(intent);
+                        finish();
                     }
                 } else {
                     recording.close(); // Sulje tallennus virhetilanteessa
                     recording = null;
                     Log.e("VideoCaptureActivity", "Video recording failed with error: " + finalizeEvent.getError());
-                    Toast.makeText(this, "Video recording failed: " + getErrorMessage(finalizeEvent.getError()), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Video recording failed.", Toast.LENGTH_LONG).show();
                 }
 
-                // POISTA TAI KOMMENTOI NÄMÄ, JOS HALUAT ETTÄ UPLOADTOFIREBASE HOITAA SIIRTYMISEN:
-                // Intent intent = new Intent(VideoCaptureActivity.this, FirebaseImageViewerActivity.class);
-                // startActivity(intent);
-                // finish();
             }
         });
-
 
         buttonStartRecording.setBackgroundResource(R.drawable.button_stop_video);
         Toast.makeText(this, "Recording", Toast.LENGTH_SHORT).show();
         handler.postDelayed(this::stopRecording, MAX_DURATION);
     }
 
-    private String getErrorMessage(int error) {
-        return null;
-    }
-
-    private void stopRecording() {
+      private void stopRecording() {
         if (recording != null) {
             recording.stop();
             recording = null;
@@ -206,8 +182,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
         }
     }
 
-
-
+    @SuppressLint("SetTextI18n")
     private void uploadToFirebase(File videoFile) {
         buttonStartRecording.setVisibility(View.GONE);
         progressBar.setVisibility(View.VISIBLE);
@@ -229,61 +204,88 @@ public class VideoCaptureActivity extends AppCompatActivity {
         uploadTask.addOnSuccessListener(taskSnapshot -> {
             textView.setText("Creating images...");
 
-            new Thread(() -> {
-                try {
-                    File[] frameFiles = VideoToFrames.extractFrames(this, videoFile.getAbsolutePath());
-                    int totalFrames = frameFiles.length;
-                    int[] uploaded = {0};
 
-                    for (File frame : frameFiles) {
-                        Uri fileUri = Uri.fromFile(frame);
-                        StorageReference imageRef = storageRef.child("images/" + frame.getName());
-
-                        imageRef.putFile(fileUri)
-                                .addOnSuccessListener(task -> {
-                                    uploaded[0]++;
-                                    int percent = 100 + (int) ((double) uploaded[0] / totalFrames * 100);
-                                    int displayPercent = (int) (percent / 2.0);
-
-                                    runOnUiThread(() -> textView.setText("Uploading images to the cloud.. " + displayPercent + "%"));
-
-                                    if (uploaded[0] == totalFrames) {
-                                        runOnUiThread(() -> {
-                                            Toast.makeText(this, "Video and images loaded", Toast.LENGTH_SHORT).show();
-                                            progressBar.setVisibility(View.GONE);
-                                            textView.setVisibility(View.GONE);
-                                            loadingLayout.setVisibility(View.GONE);
-
-                                            Intent intent = new Intent(VideoCaptureActivity.this, FirebaseImageViewerActivity.class);
-                                            startActivity(intent);
-                                            finish();
-                                        });
-                                    }
-                                })
-                                .addOnFailureListener(e -> {
-                                    Log.e("FirebaseUpload", "Image uploading failed", e);
-                                    runOnUiThread(() -> Toast.makeText(this, "Image uploading failed", Toast.LENGTH_SHORT).show());
-                                });
-                    }
-
-                } catch (Exception e) {
-                    Log.e("Upload", "Error in images", e);
-                    runOnUiThread(() -> {
-                        Toast.makeText(this, "Error creating images", Toast.LENGTH_SHORT).show();
-                        progressBar.setVisibility(View.GONE);
-                        textView.setVisibility(View.GONE);
-                        finish();
-                    });
+            storageRef.child("images").listAll().addOnSuccessListener(listResult -> {
+                int maxFolder = 0;
+                for (StorageReference prefix : listResult.getPrefixes()) {
+                    try {
+                        int num = Integer.parseInt(prefix.getName());
+                        if (num > maxFolder) maxFolder = num;
+                    } catch (NumberFormatException ignored) {}
                 }
-            }).start();
+                String numberedFolder = String.valueOf(maxFolder + 1);
+                uploadFramesToFolder(storageRef, numberedFolder, videoFile);
+            }).addOnFailureListener(e -> {
+                Toast.makeText(this, "Error listing folders: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBar.setVisibility(View.GONE);
+                textView.setVisibility(View.GONE);
+                loadingLayout.setVisibility(View.GONE);
+            });
 
         }).addOnFailureListener(e -> {
             progressBar.setVisibility(View.GONE);
             textView.setVisibility(View.GONE);
             Toast.makeText(this, "Loading video failed!", Toast.LENGTH_SHORT).show();
-            Log.e("FirebaseUpload", "❌ Upload failed", e);
+            Log.e("FirebaseUpload", "Upload failed", e);
             finish();
         });
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void uploadFramesToFolder(StorageReference storageRef, String folderName, File videoFile) {
+
+        new Thread(() -> {
+            try {
+                File[] frameFiles = VideoToFrames.extractFrames(this, videoFile.getAbsolutePath());
+                int totalFrames = frameFiles.length;
+                int[] uploaded = {0};
+
+                for (File frame : frameFiles) {
+                    Uri fileUri = Uri.fromFile(frame);
+
+                    StorageReference imageRef = storageRef.child("images/" + folderName + "/" + frame.getName());
+
+                    imageRef.putFile(fileUri)
+                            .addOnSuccessListener(task -> {
+                                uploaded[0]++;
+                                int percent = 100 + (int) ((double) uploaded[0] / totalFrames * 100);
+                                int displayPercent = (int) (percent / 2.0);
+
+                                runOnUiThread(() -> textView.setText("Uploading images to the cloud.. " + displayPercent + "%"));
+
+                                if (uploaded[0] == totalFrames) {
+                                    runOnUiThread(() -> {
+                                        Toast.makeText(this, "Images loaded", Toast.LENGTH_SHORT).show();
+                                        progressBar.setVisibility(View.GONE);
+                                        textView.setVisibility(View.GONE);
+                                        loadingLayout.setVisibility(View.GONE);
+
+                                        storageRef.child("videos/" + videoFile.getName()).delete(); // poistetaan video
+
+                                        Intent intent = new Intent(VideoCaptureActivity.this, FirebaseImageViewerActivity.class);
+                                        Log.d("VideoCaptureActivity", "Siirrytään kansioon: images/" + folderName);
+                                        intent.putExtra("folderName", folderName);
+                                        startActivity(intent);
+                                        finish();
+                                    });
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                Log.e("FirebaseUpload", "Image uploading failed", e);
+                                runOnUiThread(() -> Toast.makeText(this, "Image uploading failed", Toast.LENGTH_SHORT).show());
+                            });
+                }
+
+            } catch (Exception e) {
+                Log.e("Upload", "Error in images", e);
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Error creating images", Toast.LENGTH_SHORT).show();
+                    progressBar.setVisibility(View.GONE);
+                    textView.setVisibility(View.GONE);
+                    finish();
+                });
+            }
+        }).start();
     }
 
     @Override
@@ -293,7 +295,7 @@ public class VideoCaptureActivity extends AppCompatActivity {
         if (hasPermissions()) {
             startCamera();
         } else {
-            Toast.makeText(this, "Camera- and microphone permissions required", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Camera permission required", Toast.LENGTH_LONG).show();
         }
     }
 }

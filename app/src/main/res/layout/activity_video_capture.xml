@@ -10,12 +10,12 @@
     <Button
         android:id="@+id/buttonStartRecording"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
+        android:layout_height="84dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginBottom="30dp"
-        android:textColor="#ffffff"
+        android:layout_centerInParent="true"
+        android:layout_marginBottom="39dp"
         android:background="@drawable/button_start_video"
+        android:textColor="#ffffff"
         android:textSize="70sp" />
 
     <!-- Overlay layout (initially hidden) -->

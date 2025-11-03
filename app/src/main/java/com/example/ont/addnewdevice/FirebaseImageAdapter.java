@@ -64,7 +64,7 @@ public class FirebaseImageAdapter extends RecyclerView.Adapter<FirebaseImageAdap
         holder.imageView.setOnClickListener(v -> {
             if (listener != null) listener.onImageClick(imageUrl, position);
         });
-        FrameLayout frame = (FrameLayout) holder.itemView.findViewById(R.id.itemFrameLayout);
+        FrameLayout frame = holder.itemView.findViewById(R.id.itemFrameLayout);
         if (position == selectedPosition) {
             frame.setForeground(holder.itemView.getContext().getDrawable(R.drawable.selected_border));
         } else {

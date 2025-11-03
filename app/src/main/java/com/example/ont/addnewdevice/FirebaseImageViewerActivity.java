@@ -1,7 +1,6 @@
 package com.example.ont.addnewdevice;
 
-
-
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -23,8 +22,6 @@ import com.google.firebase.storage.StorageReference;
 import java.util.ArrayList;
 import java.util.List;
 
-// Tämä luokka on tarkoitettu Firebasesta ladattavien kuvien näyttämiseen RecyclerView:ssä
-
 public class FirebaseImageViewerActivity extends AppCompatActivity implements FirebaseImageAdapter.OnImageClickListener {
 
     private ProgressBar progressBar;
@@ -39,6 +36,8 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_firebase_imageviewer);
 
+        String folderName = getIntent().getStringExtra("folderName");
+
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         progressBar = findViewById(R.id.progressBar);
         nextButton = findViewById(R.id.nextButton);
@@ -48,15 +47,17 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
         recyclerView.setLayoutManager(new GridLayoutManager(this, 3));
         recyclerView.setAdapter(adapter);
 
-        loadImagesFromFirebase();
+        loadImagesFromFirebase(folderName);
 
         cancelButton.setOnClickListener(v -> showConfirmationDialog());
     }
 
-    private void loadImagesFromFirebase() {
-        progressBar.setVisibility(View.VISIBLE);
+    @SuppressLint("NotifyDataSetChanged")
+    private void loadImagesFromFirebase(String folderName) {
+        progressBar.setVisibility(View.VISIBLE); // Latauksen statusruutu näkyviin
         FirebaseStorage storage = FirebaseStorage.getInstance();
-        StorageReference imagesRef = storage.getReference().child("images");
+        String fullFolderName = "images/" + folderName;
+        StorageReference imagesRef = storage.getReference().child(fullFolderName);
 
         imagesRef.listAll().addOnSuccessListener(listResult -> {
             for (StorageReference item : listResult.getItems()) {
@@ -76,10 +77,9 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
     public void onImageClick(String imageUrl, int position) {
         long clickTime = SystemClock.elapsedRealtime();
 
+        // Tuplaklikkauksella avautuu fullscreen-näkymä
+
         if (clickTime - lastClickTime < DOUBLE_CLICK_TIME_DELTA) {
-
-            // Kaksoisklikkaus havaittu, avaa kuva koko näytössä
-
             Intent intent = new Intent(FirebaseImageViewerActivity.this, FullscreenImageActivity.class);
             intent.putExtra("imageUrl", imageUrl);
             startActivity(intent);
@@ -87,17 +87,21 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
             lastClickTime = clickTime;
         }
 
-            // Aseta uusi valinta
         adapter.setSelectedPosition(position);
-            nextButton = findViewById(R.id.nextButton);
-            nextButton.setVisibility(View.VISIBLE);
 
-            nextButton.setOnClickListener(v -> {
-                Intent intent = new Intent(FirebaseImageViewerActivity.this, AskInfo.class);
-                intent.putExtra("imageUrl", imageUrl);
-                startActivity(intent);
-            });
-        }
+        nextButton = findViewById(R.id.nextButton);
+        nextButton.setVisibility(View.VISIBLE);
+
+        String folderName = getIntent().getStringExtra("folderName");
+        nextButton.setOnClickListener(v -> {
+            Intent intent = new Intent(FirebaseImageViewerActivity.this, AskInfo.class);
+            intent.putExtra("imageUrl", imageUrl);
+            if (folderName != null) {
+                intent.putExtra("folderName", folderName);
+            }
+            startActivity(intent);
+        });
+    }
 
     private void showConfirmationDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -107,9 +111,7 @@ public class FirebaseImageViewerActivity extends AppCompatActivity implements Fi
             startActivity(intent);
             finish();
         });
-        builder.setNegativeButton("NO", (dialog, which) -> {
-            dialog.dismiss();
-        });
+        builder.setNegativeButton("NO", (dialog, which) -> dialog.dismiss());
         builder.show();
     }
 }

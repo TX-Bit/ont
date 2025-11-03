@@ -1,16 +1,12 @@
 package com.example.ont.database;
 
-// Firebase Firestore -annotaatio dokumentin ID:lle
 import com.google.firebase.firestore.DocumentId;
-import com.google.firebase.firestore.Exclude; // Jos haluat jättää kenttiä pois Firebasesta
-
 import java.io.Serializable;
 
+public class Device implements Serializable {
 
-public class Device implements Serializable { // Lisätään Serializable
-
-    @DocumentId // Kertoo Firebaselle, että tähän kenttään tallennetaan dokumentin ID
-    private String documentId; // Kenttä dokumentin ID:lle
+    @DocumentId
+    private String documentId;
 
     private String make;
     private String model;
@@ -18,15 +14,17 @@ public class Device implements Serializable { // Lisätään Serializable
     private String manual;
     private String notes;
     private String webpage;
-    private String picture; // optional
+    private String picture;
 
-    // Argumentiton konstruktori VAADITAAN Firebaselle
+    // Changed to String so folderName (or numeric id) can be stored directly
+    private String imageId;
+
+    // No-arg constructor required by Firestore
     public Device() {
     }
 
-    // Konstruktori kaikkien kenttien kanssa (ilman id:tä, koska se tulee Firebasesta)
-
-    public Device(String type, String make, String model, String manual, String notes, String webpage, String picture) {
+    // Constructor with all fields (including imageId as String)
+    public Device(String type, String make, String model, String manual, String notes, String webpage, String picture, String imageId) {
         this.type = type;
         this.make = make;
         this.model = model;
@@ -34,8 +32,8 @@ public class Device implements Serializable { // Lisätään Serializable
         this.notes = notes;
         this.webpage = webpage;
         this.picture = picture;
+        this.imageId = imageId;
     }
-
 
     public String getDocumentId() {
         return documentId;
@@ -45,7 +43,13 @@ public class Device implements Serializable { // Lisätään Serializable
         this.documentId = documentId;
     }
 
+    public String getImageId() {
+        return imageId;
+    }
 
+    public void setImageId(String imageId) {
+        this.imageId = imageId;
+    }
 
     public String getMake() {
         return make;
@@ -102,6 +106,4 @@ public class Device implements Serializable { // Lisätään Serializable
     public void setPicture(String picture) {
         this.picture = picture;
     }
-
-
 }

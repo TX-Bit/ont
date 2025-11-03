@@ -1,64 +1,88 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/back"
-    android:gravity="center"
-    tools:context=".MainActivity">
-
-    <TextView
+    android:background="@color/backgroundColor">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
         android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primaryColor"
+        android:elevation="4dp"
+        android:title="@string/atc_automation"
+        android:titleTextColor="@color/white"
+        app:menu="@menu/top_app_bar_menu"
+        app:navigationIcon="@drawable/ic_user_avatar"
+        app:navigationIconTint="@color/white" />
+    <ScrollView android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:id="@+id/resultTextView"/>
-
-
-    <TextView
-        android:id="@+id/titleText"
+        android:layout_marginTop="?attr/actionBarSize"
+        android:padding="16dp"> <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@id/buttonRecognize"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="130dp"
-        android:text="ATC-app"
-        android:textSize="40sp"
-        android:textColor="#FFFFFF"
-        android:gravity="center"/>
-
-
-    <Button
-        android:id="@+id/buttonRecognize"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:layout_marginBottom="20dp"
-        android:text="Recognize device"
-        android:textColor="#ffffff"
-        android:background="@drawable/button_background"
-        android:textSize="18sp" />
-
-    <Button
-        android:id="@+id/buttonSelectFromList"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/buttonRecognize"
-        android:layout_centerInParent="true"
-        android:layout_marginBottom="40dp"
-        android:text="Select from list"
-        android:textColor="#ffffff"
-        android:background="@drawable/button_background"
-        android:textSize="18sp" />
-    <Button
-        android:id="@+id/buttonAddNew"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/buttonSelectFromList"
-        android:layout_centerInParent="true"
-        android:layout_marginBottom="20dp"
-        android:text="Add new device"
-        android:textColor="#ffffff"
-        android:background="@drawable/button_background"
-        android:textSize="14sp" />
-
-
-</RelativeLayout>
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp"> <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
+            <ImageView android:id="@+id/logoImage"
+                android:layout_width="290dp"
+                android:layout_height="120dp"
+                android:contentDescription="@string/logo"
+                android:src="@drawable/logo" />
+        </LinearLayout> </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonRecognize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/button_background"
+            android:backgroundTint="@color/primaryColor"
+            android:text="@string/recognize_device"
+            android:textColor="@color/white"
+            app:cornerRadius="24dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSelectFromList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/button_background"
+            android:text="@string/select_from_list"
+            app:cornerRadius="24dp"
+            app:strokeColor="@color/primaryColor" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonAddNew"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/button_background"
+            android:backgroundTint="@color/secondaryColor"
+            android:text="@string/add_new_device"
+            android:textColor="@color/white"
+            app:cornerRadius="24dp" />
+        <TextView android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="@string/_2025_atc_automation"
+            android:textColor="@color/textColorDark"
+            android:textSize="12sp" />
+        <TextView android:id="@+id/resultTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp" android:textSize="18sp" />
+    </LinearLayout>
+    </ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

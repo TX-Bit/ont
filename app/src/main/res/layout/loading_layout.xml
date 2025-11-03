@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/back"
+    android:background="@color/white"
     android:gravity="center">
 
     <ProgressBar
@@ -19,8 +19,8 @@
         android:layout_height="wrap_content"
         android:layout_below="@id/progressBar"
         android:layout_centerHorizontal="true"
-        android:text="Ladataan..."
-        android:textColor="#FFFFFF"
+        android:text="@string/loading"
+        android:textColor="@color/textColorDark"
         android:layout_marginTop="8dp"
         android:textSize="16sp" />
 </RelativeLayout>

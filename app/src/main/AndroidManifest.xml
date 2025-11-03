@@ -85,7 +85,7 @@
            </activity>
 
         <activity
-            android:name=".PreviewActivity"
+            android:name=".addnewdevice.PreviewActivity"
             android:exported="true"
             android:label="Preview"
             android:theme="@style/ATCtheme"/>
@@ -98,23 +98,6 @@
 
 
     </activity>
-
-        <activity
-            android:name=".Satron"
-            android:exported="true"
-            android:label="Satron"
-            android:theme="@style/ATCtheme" />
-
-        <activity
-            android:name=".PictureViewer"
-            android:exported="true"
-            android:label="Sivu"
-            android:theme="@style/ATCtheme" />
-        <activity
-            android:name=".addnewdevice.VideoCropActivity"
-            android:exported="true"
-            android:label="Video Preview"
-            android:theme="@style/ATCtheme" />
 
 
     </application>

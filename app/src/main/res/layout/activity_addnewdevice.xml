@@ -1,59 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/back"
-    android:gravity="center">
+    android:background="@color/white">
 
-<TextView
-android:id="@+id/titleText"
-android:layout_width="match_parent"
-android:layout_height="wrap_content"
-android:layout_centerHorizontal="true"
-android:layout_marginTop="10dp"
-android:layout_marginBottom="130dp"
-android:text="Add new device"
-android:textSize="40sp"
-android:textColor="#FFFFFF"
-android:gravity="center"/>
-
-    <TextView
-        android:id="@+id/description"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/titleText"
-        android:text="Please take a video of the device you want to add. It will be converted into a series of images."
-        android:textSize="14dp"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="20dp"
-        android:layout_marginLeft="30dp"
-        android:layout_marginRight="30dp"
-        android:textColor="#FFFFFF"
-        android:gravity="center"/>
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primaryColor"
+        android:elevation="4dp"
+        android:title="@string/atc_automation"
+        android:titleTextColor="@color/white"
+        app:menu="@menu/top_app_bar_menu"
+        app:navigationIcon="@drawable/ic_user_avatar"
+        app:navigationIconTint="@color/white" />
 
 
-       <Button
-        android:id="@+id/buttonAddVideo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:layout_marginBottom="20dp"
-        android:text="Add video"
-        android:textColor="#ffffff"
-        android:background="@drawable/button_background"
-        android:textSize="20sp" />
-    <Button
-        android:id="@+id/buttonBack"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:layout_below="@id/buttonAddVideo"
-        android:layout_marginBottom="20dp"
-        android:text="Back"
-        android:textColor="#ffffff"
-        android:background="@drawable/button_background"
-        android:textSize="12sp" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="?attr/actionBarSize"
+        android:padding="16dp">
 
-</RelativeLayout>
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/add_new_device"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:textColor="@color/textColorDark"
+            android:gravity="center"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_goneMarginTop="32dp" />
+
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/add_new_device_instructions"
+            android:textSize="16sp"
+            android:textColor="@color/textColorDark"
+            android:gravity="center"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="40dp"
+            app:layout_constraintTop_toBottomOf="@id/titleText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonAddVideo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/add_video"
+            android:textSize="18sp"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primaryColor"
+            app:cornerRadius="24dp"
+            app:layout_constraintTop_toBottomOf="@id/description"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintVertical_bias="0.6"
+            android:layout_marginTop="50dp"
+            android:layout_marginHorizontal="32dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonBack"
+            android:layout_width="263dp"
+            android:layout_height="51dp"
+            android:layout_marginHorizontal="32dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/back_to_menu"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            app:cornerRadius="24dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/buttonAddVideo"
+            app:strokeColor="@color/white"
+            app:strokeWidth="1dp" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

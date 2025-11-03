@@ -1,114 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.
+    android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/back"
-    android:gravity="center">
+    android:background="@color/white">
 
-    <TextView
-        android:id="@+id/titleDevice"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
-        android:gravity="center"
-        android:textColor="#FFFFFF"
-        android:textSize="24sp" />
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primaryColor"
+        android:elevation="4dp"
+        android:title="@string/atc_automation"
+        android:titleTextColor="@color/white"
+        app:menu="@menu/top_app_bar_menu"
+        app:navigationIcon="@drawable/ic_user_avatar"
+        app:navigationIconTint="@color/white" />
 
-    <TextView
-        android:id="@+id/titleSubTitle"
-        android:layout_below="@id/titleDevice"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:gravity="center" />
+        android:layout_height="match_parent"
+        android:layout_marginTop="?attr/actionBarSize"
+        android:padding="16dp">
 
-    <ImageView
-        android:id="@+id/deviceImage"
-        android:layout_below="@id/titleSubTitle"
-        android:layout_width="match_parent"
-        android:layout_height="330dp"
-        android:layout_marginTop="10dp"
-         />
-
-    <TextView
-        android:id="@+id/deviceModel"
-        android:layout_below="@id/deviceImage"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
-        android:gravity="center"
-        android:layout_marginTop="10dp" />
-
-    <LinearLayout
-        android:id="@+id/buttonLayout"
-        android:layout_below="@id/deviceModel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:orientation="vertical"
-        android:layout_marginTop="20dp">
-
-        <Button
-            android:id="@+id/buttonManual"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Manual"
-            android:textColor="#ffffff"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_background"
-            android:layout_gravity="center"
-            android:textSize="14sp" />
+            android:gravity="center_horizontal">
 
-        <Button
-            android:id="@+id/buttonNotes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Notes"
-            android:textColor="#ffffff"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_background"
-            android:layout_gravity="center"
-            android:textSize="14sp" />
+            <TextView
+                android:id="@+id/titleDevice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/textColorDark"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="Device Name" />
 
-        <Button
-            android:id="@+id/buttonCheckList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Checklist"
-            android:textColor="#ffffff"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_background"
-            android:layout_gravity="center"
-            android:textSize="14sp" />
+            <TextView
+                android:id="@+id/titleSubTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/textColorDark"
+                android:textSize="16sp"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Device subtitle" />
 
-        <Button
-            android:id="@+id/buttonInstallation"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Installation instructions"
-            android:textColor="#ffffff"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_background"
-            android:layout_gravity="center"
-            android:textSize="14sp"
-            android:visibility="gone" />
-    </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="8dp"
+                app:strokeColor="@color/white"
+                app:strokeWidth="1dp">
 
-    <Button
-        android:id="@+id/buttonBack"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Back to menu"
-        android:textColor="#ffffff"
-        android:background="@drawable/button_background"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_marginBottom="30dp"
-        android:textSize="16sp" />
+                <ImageView
+                    android:id="@+id/deviceImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="@string/device_image"
+                    android:adjustViewBounds="true" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Mallin nimi -->
+            <TextView
+                android:id="@+id/deviceModel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/textColorDark"
+                android:textSize="18sp"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Model Name" />
+
+            <!-- Painikkeet -->
+            <LinearLayout
+                android:id="@+id/buttonLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:layout_marginTop="24dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonManual"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/manual"
+                    app:cornerRadius="24dp"
+                    android:layout_marginVertical="6dp"
+                    android:background="@drawable/button_background"
+                    android:backgroundTint="@color/primaryColor"
+                    android:textColor="@color/white" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonNotes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/notes"
+                    app:cornerRadius="24dp"
+                    android:layout_marginVertical="6dp"
+                    android:background="@drawable/button_background"
+                    android:backgroundTint="@color/primaryColor"
+                    android:textColor="@color/white" />
 
 
-</RelativeLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonCheckList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/checklist"
+                    app:cornerRadius="24dp"
+                    android:layout_marginVertical="6dp"
+                    android:background="@drawable/button_background"
+                    android:backgroundTint="@color/primaryColor"
+                    android:textColor="@color/white" />
+
+
+            </LinearLayout>
+
+            <!-- Takaisin-painike -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonBack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/back_to_menu"
+                app:cornerRadius="24dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="24dp"
+                app:strokeColor="@color/white"
+                app:strokeWidth="1dp"
+                android:textColor="@color/white" />
+        </LinearLayout>
+    </ScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

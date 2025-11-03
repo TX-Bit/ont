@@ -1,4 +1,9 @@
 <resources>
+    <color name="primaryColor">#1A4B7A</color>
+    <color name="secondaryColor">#D32F2F</color>
+    <color name="backgroundColor">#F5F7FA</color>
+    <color name="textColorDark">#212121</color>
+    <color name="white">#FFFFFF</color>
     <color name="md_theme_primary">#286A48</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
     <color name="md_theme_primaryContainer">#ADF2C6</color>

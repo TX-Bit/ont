@@ -22,7 +22,7 @@
         <string name="no_devices_found_in_db">No devices found in the database.</string>
         <string name="error_loading_devices">Error loading devices: %s</string> <!-- %s will be replaced by error message -->
         <string name="search_hint">Search devices...</string> <!-- Lisätty hakukentän vihjeeksi -->
-
+f
         <!-- MainActivity: Recognition Dialogs & Results -->
         <string name="recognition_result_format">Recognized: %s\nConfidence: %s%%</string> <!-- %s for name, %s for confidence -->
         <string name="device_recognized_title">Device Recognized</string>
@@ -67,6 +67,24 @@
         <string name="error_opening_link">Could not open link.</string>
         <string name="title_activity_menu" />
         <string name="title_activity_main" />
+        <string name="atc_automation">ATC Automation</string>
+        <string name="logo">logo</string>
+        <string name="recognize_device">Recognize Device</string>
+        <string name="add_new_device">Add New Device</string>
+        <string name="_2025_atc_automation">© 2025 ATC Automation</string>
+        <string name="select_from_list">Select from List</string>
+        <string name="language">language</string>
+        <string name="settings">settings</string>
+        <string name="device_type_not_found">not found</string>
+        <string name="manual">MANUAL</string>
+        <string name="notes">NOTES</string>
+        <string name="checklist">CHECKLIST</string>
+        <string name="back_to_menu">Back to menu</string>
+        <string name="device_details">Device name</string>
+        <string name="device_image">image</string>
+        <string name="add_new_device_instructions">Please take a video of the device you want to add. It will be converted into a series of images.</string>
+        <string name="add_video">Add video</string>
+        <string name="accept">ACCEPT</string>
 
     </resources>
 

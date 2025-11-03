@@ -15,16 +15,12 @@ import com.example.ont.database.Device;
 
 public class MenuActivity extends AppCompatActivity {
 
-    public static final String EXTRA_DEVICE_NAME = "deviceName";
-
     Button buttonNotes;
     Button buttonManual;
     Button buttonCheckList;
-    Button buttonInstallation;
     Button backButton;
 
     ImageView image;
-    String make, model, type;
 
 
     @Override
@@ -34,16 +30,6 @@ public class MenuActivity extends AppCompatActivity {
 
 
         Device device = (Device) getIntent().getSerializableExtra("device"); // Haetaan Device-olio Intentistä
-
-        if (device != null) {
-            String make = device.getMake();
-            String model = device.getModel();
-            String type = device.getType();
-            String picture = device.getPicture();
-            String notes = device.getNotes();
-            String manual = device.getManual();
-
-        }
 
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -55,7 +41,7 @@ public class MenuActivity extends AppCompatActivity {
 
 
         if (device != null) {
-            // Set the text values from the Device object
+
             TextView titleDevice = findViewById(R.id.titleDevice);
             TextView titleSubTitle = findViewById(R.id.titleSubTitle);
             TextView deviceModel = findViewById(R.id.deviceModel);
@@ -76,7 +62,6 @@ public class MenuActivity extends AppCompatActivity {
         buttonNotes = findViewById(R.id.buttonNotes);
         buttonManual = findViewById(R.id.buttonManual);
         buttonCheckList = findViewById(R.id.buttonCheckList);
-        buttonInstallation = findViewById(R.id.buttonInstallation);
         backButton = findViewById(R.id.buttonBack);
 
         // Aina näkyvät napit
@@ -105,19 +90,6 @@ public class MenuActivity extends AppCompatActivity {
     // tyhjää täynnä tämä
         });
 
-        String deviceName = getIntent().getStringExtra(EXTRA_DEVICE_NAME);
-
-        if ("Z4V7H 335-11Z-M20".equalsIgnoreCase(deviceName) ||
-                "6337a".equalsIgnoreCase(deviceName)) {
-
-            buttonInstallation.setVisibility(Button.VISIBLE);
-            buttonInstallation.setOnClickListener(v -> {
-                Intent intent = new Intent(MenuActivity.this, Satron.class);
-                startActivity(intent);
-            });
-        } else {
-            buttonInstallation.setVisibility(Button.GONE);
-        }
 
     }
 }

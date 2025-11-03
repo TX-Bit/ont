@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="8dp"
-    android:background="#0000FF">
+    android:background="#2A4A6A">
 
     <TextView
         android:id="@+id/deviceMake"

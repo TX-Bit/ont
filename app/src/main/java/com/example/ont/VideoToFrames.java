@@ -23,6 +23,7 @@ public class VideoToFrames {
         try {
             retriever.setDataSource(videoPath);
             String durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            assert durationStr != null;
             long durationMs = Long.parseLong(durationStr);  // haetaan videon kesto millisekunteina
             long frameInterval = 200; // 1 kuva 200 ms välein
 
@@ -37,7 +38,7 @@ public class VideoToFrames {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            Log.e("VideoToFrames", "⚠️ Error generating frames: " + e.getMessage());
+            Log.e("VideoToFrames", "Error generating frames: " + e.getMessage());
         } finally {
             retriever.release();
         }
@@ -49,7 +50,7 @@ public class VideoToFrames {
         File outputDir = new File(context.getExternalFilesDir(null), "ExtractedFrames");
         if (!outputDir.exists()) {
             if (!outputDir.mkdirs()) {
-                Log.e("VideoToFrames", "❌ Error creating directory: " + outputDir.getAbsolutePath());
+                Log.e("VideoToFrames", "Error creating directory: " + outputDir.getAbsolutePath());
                 return null;
             }
         }
@@ -60,7 +61,7 @@ public class VideoToFrames {
             return outFile;
         } catch (IOException e) {
             e.printStackTrace();
-            Log.e("VideoToFrames", "⚠️ Save failed " + fileName);
+            Log.e("VideoToFrames", "Save failed " + fileName);
             return null;
         }
     }

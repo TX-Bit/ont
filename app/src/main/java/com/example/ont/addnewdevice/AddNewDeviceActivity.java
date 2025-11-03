@@ -33,8 +33,6 @@ public class AddNewDeviceActivity extends AppCompatActivity {
             new String[]{Manifest.permission.CAMERA};
 
     private ListenableFuture<ProcessCameraProvider> cameraProviderFuture;
-    private ExecutorService cameraExecutor;
-
     private ActivityResultLauncher<String[]> permissionLauncher;
 
     @Override
@@ -42,7 +40,7 @@ public class AddNewDeviceActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_addnewdevice);
 
-        cameraExecutor = Executors.newSingleThreadExecutor();
+        ExecutorService cameraExecutor = Executors.newSingleThreadExecutor();
 
 
         permissionLauncher = registerForActivityResult(
