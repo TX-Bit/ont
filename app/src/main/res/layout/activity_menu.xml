@@ -61,14 +61,20 @@
                 app:strokeColor="@color/white"
                 app:strokeWidth="1dp">
 
-                <ImageView
-                    android:id="@+id/deviceImage"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:scaleType="centerCrop"
-                    android:contentDescription="@string/device_image"
-                    android:adjustViewBounds="true" />
+                    android:layout_height="250dp">
+
+                    <ImageView
+                        android:id="@+id/deviceImage"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/device_image"
+                        android:scaleType="centerCrop"
+                        android:layout_gravity="center" />
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
+
 
             <!-- Mallin nimi -->
             <TextView

@@ -79,10 +79,7 @@
             android:text="@string/_2025_atc_automation"
             android:textColor="@color/textColorDark"
             android:textSize="12sp" />
-        <TextView android:id="@+id/resultTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp" android:textSize="18sp" />
+
     </LinearLayout>
     </ScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

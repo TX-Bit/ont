@@ -67,11 +67,11 @@ f
         <string name="error_opening_link">Could not open link.</string>
         <string name="title_activity_menu" />
         <string name="title_activity_main" />
-        <string name="atc_automation">ATC Automation</string>
+        <string name="atc_automation">Savonia UAS</string>
         <string name="logo">logo</string>
         <string name="recognize_device">Recognize Device</string>
         <string name="add_new_device">Add New Device</string>
-        <string name="_2025_atc_automation">© 2025 ATC Automation</string>
+        <string name="_2025_atc_automation">© 2025 Savonia UAS</string>
         <string name="select_from_list">Select from List</string>
         <string name="language">language</string>
         <string name="settings">settings</string>

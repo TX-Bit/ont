@@ -103,7 +103,6 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        resultTextView = findViewById(R.id.resultTextView);
         db = FirebaseFirestore.getInstance();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -316,8 +315,6 @@ public class MainActivity extends AppCompatActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             cameraLauncher.launch(cameraIntent);
-        } else {
-            resultTextView.setText(getString(R.string.no_camera_permission_granted));
         }
     }
 
@@ -334,7 +331,6 @@ public class MainActivity extends AppCompatActivity {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this, getString(R.string.camera_permission_granted), Toast.LENGTH_SHORT).show();
             } else {
-                resultTextView.setText(getString(R.string.no_camera_permission_granted));
                 Toast.makeText(this, getString(R.string.camera_permission_denied), Toast.LENGTH_LONG).show();
             }
         }
