@@ -18,6 +18,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -151,6 +152,9 @@ public class MainActivity extends AppCompatActivity {
                 });
             }
         });
+
+        resultTextView = findViewById(R.id.resultText);
+
 
         // Valitse laite listasta -nappi
 
@@ -442,16 +446,22 @@ public class MainActivity extends AppCompatActivity {
         float confidence = output[0][predictedIndex];
 
 // predictedLabel on tässä vaiheessa imageId-numero (esim. "2")
-        fetchDeviceTypeFromFirebase(predictedLabel, confidence);
-
+        fetchDeviceTypeFromFirebase(predictedLabel, confidence, bitmap);
     }
 
     // Avaa pop-up dialogin, jossa käyttäjältä kysytään vahvistusta tunnistetusta laitteesta
 
-    private void showConfirmationDialog(String deviceName, float confidence, String resultString) {
+    private void showConfirmationDialog(String deviceName, float confidence, String resultString, Bitmap deviceBitmap) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_device_confirmation, null);
+        ImageView deviceImageView = dialogView.findViewById(R.id.deviceImageView);
+        TextView deviceTextView = dialogView.findViewById(R.id.deviceTextView);
+
+        deviceImageView.setImageBitmap(deviceBitmap);
+        deviceTextView.setText(resultString);
+
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.device_recognized_title))
-                .setMessage(getString(R.string.recognized_device_confirmation_dialog, resultString))
+                .setView(dialogView)
                 .setPositiveButton(getString(R.string.yes), (dialog, which) -> {
                     Toast.makeText(this, getString(R.string.device_accepted_toast, deviceName), Toast.LENGTH_SHORT).show();
                     showMenuForDevice(deviceName);
@@ -460,6 +470,7 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
     }
+
 
     // Yritä uudelleen tunnistusta
     private void showRetryDialog(String resultString) {
@@ -545,20 +556,43 @@ public class MainActivity extends AppCompatActivity {
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     if (!querySnapshot.isEmpty()) {
-                        String deviceType = querySnapshot.getDocuments().get(0).getString("type");
+                        // Haetaan device-dokumentti
+                        QueryDocumentSnapshot document = querySnapshot.getDocuments().get(0);
+                        String deviceType = document.getString("type");
+                        String imageName = document.getString("imageId"); // esim. "2"
 
-                        if (deviceType != null && !deviceType.isEmpty()) {
-                            String resultString = getString(R.string.recognition_result_format,
-                                    deviceType,
-                                    String.format(Locale.US, "%.1f", confidence * 100));
+                        if (deviceType != null && !deviceType.isEmpty() && imageName != null) {
+                            // Lataa kuva Firebase Storage:sta
+                            StorageReference imageRef = FirebaseStorage.getInstance()
+                                    .getReference().child("images/" + imageName + ".jpg");
 
-                            resultTextView.setText(resultString);
+                            final long ONE_MEGABYTE = 1024 * 1024;
+                            imageRef.getBytes(ONE_MEGABYTE).addOnSuccessListener(bytes -> {
+                                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
 
-                            // Näytetään varmistusdialogi laitteen tyypistä
-                            showConfirmationDialog(deviceType, confidence, resultString);
+                                String resultString = getString(R.string.recognition_result_format,
+                                        deviceType,
+                                        String.format(Locale.US, "%.1f", confidence * 100));
+
+                                resultTextView.setText(resultString);
+
+                                // Näytä dialogi kuvalla
+                                showConfirmationDialog(deviceType, confidence, resultString, bitmap);
+
+                            }).addOnFailureListener(e -> {
+                                Log.e(TAG, "Error loading image from Firebase Storage", e);
+                                Toast.makeText(this, "Failed to load device image", Toast.LENGTH_SHORT).show();
+
+                                // Näytä dialogi ilman kuvaa
+                                String resultString = getString(R.string.recognition_result_format,
+                                        deviceType,
+                                        String.format(Locale.US, "%.1f", confidence * 100));
+                                showConfirmationDialog(deviceType, confidence, resultString, null);
+                            });
+
                         } else {
                             resultTextView.setText(getString(R.string.device_type_not_found));
-                            Toast.makeText(this, "Type-field not found", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Device type or imageId not found", Toast.LENGTH_SHORT).show();
                         }
                     } else {
                         resultTextView.setText(getString(R.string.device_not_found_in_db_toast, imageId));
@@ -566,10 +600,12 @@ public class MainActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Log.e(TAG, "Virhe Firestore-haussa: " + e.getMessage(), e);
+                    Log.e(TAG, "Firestore fetch failed: " + e.getMessage(), e);
                     resultTextView.setText("Error fetching device type");
                 });
     }
+
+
 
     // Sulje TFLite-tulkki aktiviteetin tuhoutuessa
 

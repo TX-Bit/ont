@@ -76,9 +76,17 @@
         <TextView android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="@string/_2025_atc_automation"
-            android:textColor="@color/textColorDark"
-            android:textSize="12sp" />
+            android:text=""
+            android:textColor="@color/textColorDark"/>
+        <TextView android:layout_width="wrap_content"
+            android:id="@+id/resultText"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text=""
+            android:textColor="@color/textColorDark"/>
+
+
+
 
     </LinearLayout>
     </ScrollView>

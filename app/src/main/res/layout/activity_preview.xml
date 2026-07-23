@@ -88,7 +88,7 @@
                     <ImageView
                         android:id="@+id/imageView"
                         android:layout_width="match_parent"
-                        android:layout_height="280dp"
+                        android:layout_height="240dp"
                         android:scaleType="centerCrop"
                         android:contentDescription="@string/device_image"
                         android:adjustViewBounds="true"
